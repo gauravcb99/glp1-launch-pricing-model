@@ -1,6 +1,6 @@
 {
   "project": "Hypothetical next-generation GLP-1 obesity therapeutic \u2014 launch pricing case",
-  "generated_at_utc": "2026-07-30T03:55:36.623816+00:00",
+  "generated_at_utc": "2026-07-30T04:51:41.622896+00:00",
   "master_random_seed": 20260729,
   "note": "Every field below is read back from outputs/part{1..4}_*.json, which are themselves written directly by src/wtp_research.py, src/access_model.py, src/gtn_waterfall.py, and src/monte_carlo.py. Nothing in this file or in RESULTS.md is hand-transcribed.",
   "part1_wtp_research": {
@@ -64,9 +64,9 @@
         "n_eligible_for_this_horizon": 2020,
         "cumulative_discontinuation_rate": 0.6534653465346535
       },
-      "month_36": {
-        "n_eligible_for_this_horizon": 0,
-        "cumulative_discontinuation_rate": null
+      "month_35": {
+        "n_eligible_for_this_horizon": 11,
+        "cumulative_discontinuation_rate": 0.5454545454545454
       }
     },
     "peak_discontinuation_tenure_month": 2,
@@ -244,7 +244,8 @@
     "description": "The price-you-set-vs-price-you-realize chain, each figure traceable to its source part.",
     "wac_list_price_monthly": 1049.0,
     "insurance_channel_net_price_monthly": 662.8720769638013,
-    "blended_net_price_monthly_month36": 492.963861779077,
+    "blended_net_price_monthly_36mo_average": 468.47130945578016,
+    "blended_net_price_monthly_month36_snapshot": 492.963861779077,
     "net_revenue_36mo_point_estimate": 38569242.90749438,
     "net_revenue_36mo_monte_carlo_p10_p50_p90": [
       32029486.17648899,

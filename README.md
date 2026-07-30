@@ -164,7 +164,12 @@ method (see reconciliation below for why, over the other two methods).
 |---|---|
 | List price (WAC) | $1,049.00 |
 | Insurance-channel net price (rebate gap only) | $662.87 |
-| Blended net price, all channels, month 36 (rebate + channel-mix gap) | $492.96 |
+| Blended net price, all channels, 36-month average (rebate + channel-mix gap) | $468.47 |
+
+(A single month-36 snapshot of this last figure, useful only for showing the
+upward trend as WAC steps up and channel mix shifts over time, is reported
+separately in `outputs/results.json` — it should not be quoted as "the"
+blended price; the 36-month average above is the correct one to cite.)
 
 The insurance-channel figure landed within 6.4% of the independently sourced
 SSR Health commercial net-price benchmark ($708.33/month) — a validation

@@ -1147,9 +1147,9 @@
       "n_eligible_for_this_horizon": 2020,
       "cumulative_discontinuation_rate": 0.6534653465346535
     },
-    "month_36": {
-      "n_eligible_for_this_horizon": 0,
-      "cumulative_discontinuation_rate": null
+    "month_35": {
+      "n_eligible_for_this_horizon": 11,
+      "cumulative_discontinuation_rate": 0.5454545454545454
     }
   },
   "peak_discontinuation_tenure_month": 2,

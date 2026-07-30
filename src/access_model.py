@@ -461,11 +461,19 @@ def main():
     plot_discontinuation_by_tenure(sim["tenure_at_discontinuation"])
     plot_pa_funnel(funnel)
 
-    # ---- 12/24/36-month cumulative discontinuation among those who ever started therapy ----
+    # ---- 12/24/max-month cumulative discontinuation among those who ever started therapy ----
+    # therapy_start_month is 1-indexed (earliest possible start is month 1), so
+    # in an N_MONTHS-long simulation the longest tenure ANYONE can be observed
+    # for is N_MONTHS - 1 (a month-1 starter, tracked through the final month).
+    # Reporting a horizon equal to N_MONTHS itself would require someone to
+    # have started at "month 0", which cannot happen — that horizon's eligible
+    # cohort is provably empty on every run, not just occasionally small, so
+    # the third horizon is capped at that true maximum rather than N_MONTHS.
     started = sim["therapy_start_month"] >= 0
     tenure_at_disc = sim["tenure_at_discontinuation"]
+    max_observable_horizon = p.N_MONTHS - 1
     cum_disc_by_month = {}
-    for horizon in (12, 24, 36):
+    for horizon in (12, 24, max_observable_horizon):
         # cohort of patients who started therapy at least `horizon` months before the model end
         cohort_for_horizon = started & (sim["therapy_start_month"] <= p.N_MONTHS - horizon)
         discontinued_within_horizon = cohort_for_horizon & (tenure_at_disc >= 0) & (tenure_at_disc <= horizon)
@@ -505,7 +513,7 @@ def main():
     print(f"  Ever reached therapy: {funnel['ever_reached_therapy']:,}")
     print(f"  Ever abandoned: {funnel['ever_abandoned']:,}")
     print(f"  Final month snapshot: {monthly_counts.iloc[-1].to_dict()}")
-    for horizon in (12, 24, 36):
+    for horizon in (12, 24, max_observable_horizon):
         d = cum_disc_by_month[f"month_{horizon}"]
         rate = d["cumulative_discontinuation_rate"]
         rate_str = f"{rate:.1%}" if rate is not None else "n/a (no cohort old enough)"

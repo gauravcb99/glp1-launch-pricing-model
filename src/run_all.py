@@ -138,7 +138,20 @@ def assemble_results_json():
             "description": "The price-you-set-vs-price-you-realize chain, each figure traceable to its source part.",
             "wac_list_price_monthly": part3["launch_wac_monthly"],
             "insurance_channel_net_price_monthly": part3["insurance_channel_only_net_price_per_patient_month"],
-            "blended_net_price_monthly_month36": part3["monthly_waterfall"][-1]["net_price_per_patient_month"],
+            # The canonical "blended net price" figure: total 36-month net
+            # revenue divided by total patient-months across the full
+            # 36-month window (all channels, properly volume-weighted) — NOT
+            # a single month's snapshot and NOT a single year's average, both
+            # of which were reported ambiguously as "blended" in earlier,
+            # less careful summaries of this project. Use THIS number.
+            "blended_net_price_monthly_36mo_average": (
+                part3["overall_net_revenue_36mo"] / sum(m["total_units"] for m in part3["monthly_waterfall"])
+            ),
+            # Kept separately, clearly labeled, because it's useful for
+            # showing the upward trend over time (WAC step-ups, growing
+            # covered-channel share) — but it is a MONTH-36 SNAPSHOT, not an
+            # average, and should never be quoted as "the" blended price.
+            "blended_net_price_monthly_month36_snapshot": part3["monthly_waterfall"][-1]["net_price_per_patient_month"],
             "net_revenue_36mo_point_estimate": part3["overall_net_revenue_36mo"],
             "net_revenue_36mo_monte_carlo_p10_p50_p90": [
                 part4["net_revenue_distribution"]["p10"],
@@ -193,12 +206,27 @@ def write_results_md(r):
     lines.append("")
     lines.append(f"Simulated eligible cohort: {part2['n_eligible_cohort']:,}. PA submitted: {part2['pa_funnel']['pa_submitted']:,}. Ever reached therapy: {part2['pa_funnel']['ever_reached_therapy']:,}. Ever abandoned: {part2['pa_funnel']['ever_abandoned']:,}.")
     lines.append("")
+    # A sample below this size is flagged rather than presented with the same
+    # visual confidence as the 12/24-month rows — same principle as the
+    # persistence curve's truncation, applied here as a caveat instead since
+    # this is a table row, not a chart tail, that can't simply be cut off.
+    MIN_SAMPLE_FOR_CONFIDENT_DISPLAY = 100
     lines.append("| Horizon | Cumulative discontinuation |")
     lines.append("|---|---|")
     for horizon_key, d in part2["cumulative_discontinuation_by_horizon"].items():
         rate = d["cumulative_discontinuation_rate"]
+        n = d["n_eligible_for_this_horizon"]
         rate_str = f"{rate:.1%}" if rate is not None else "n/a"
-        lines.append(f"| {horizon_key.replace('_', ' ')} | {rate_str} (n={d['n_eligible_for_this_horizon']:,}) |")
+        caveat = " **(low sample -- indicative only)**" if n < MIN_SAMPLE_FOR_CONFIDENT_DISPLAY else ""
+        lines.append(f"| {horizon_key.replace('_', ' ')} | {rate_str} (n={n:,}){caveat} |")
+    lines.append("")
+    lines.append(
+        "(The longest horizon shown is the model length minus 1 month -- the "
+        "maximum tenure anyone can be observed for in a fixed-length simulation "
+        "-- and its sample is necessarily small, since only the earliest "
+        "starters survive that long inside the cohort's tracking window; treat "
+        "it as directional, not a headline figure.)"
+    )
     lines.append("")
     lines.append(f"**Titration-phase discontinuation peaks at month {part2['peak_discontinuation_tenure_month']}** of therapy (titration window: {part2['titration_window_months']} months) — this emerged from the hazard structure; no month was targeted in advance.")
     lines.append("")
@@ -247,7 +275,8 @@ def write_results_md(r):
     lines.append("")
     lines.append(f"- List price (WAC): {fmt_money(xp['wac_list_price_monthly'])}/month")
     lines.append(f"- Insurance-channel net price (rebate gap only): {fmt_money(xp['insurance_channel_net_price_monthly'])}/month")
-    lines.append(f"- Blended net price, all channels, month 36 (rebate + channel-mix gap): {fmt_money(xp['blended_net_price_monthly_month36'])}/month")
+    lines.append(f"- **Blended net price, all channels, 36-month average (rebate + channel-mix gap): {fmt_money(xp['blended_net_price_monthly_36mo_average'])}/month — use this figure**")
+    lines.append(f"- Blended net price, month-36 snapshot only (shown for trend, not for quoting as \"the\" blended price): {fmt_money(xp['blended_net_price_monthly_month36_snapshot'])}/month")
     lines.append(f"- 36-month net revenue point estimate: {fmt_money(xp['net_revenue_36mo_point_estimate'], True)}")
     p10, p50, p90 = xp["net_revenue_36mo_monte_carlo_p10_p50_p90"]
     lines.append(f"- 36-month net revenue, Monte Carlo P10/P50/P90: {fmt_money(p10, True)} / {fmt_money(p50, True)} / {fmt_money(p90, True)}")

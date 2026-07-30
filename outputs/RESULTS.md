@@ -1,6 +1,6 @@
 # Results — hypothetical next-generation GLP-1 obesity therapeutic launch pricing case
 
-Generated 2026-07-30T03:55:36.623816+00:00 | master random seed `20260729`
+Generated 2026-07-30T04:51:41.622896+00:00 | master random seed `20260729`
 
 Every figure below is machine-written from `outputs/part{1..4}_*.json` — see `outputs/results.json` for the full machine-readable version this file is rendered from.
 
@@ -24,7 +24,9 @@ Simulated eligible cohort: 20,000. PA submitted: 4,413. Ever reached therapy: 6,
 |---|---|
 | month 12 | 45.6% (n=5,543) |
 | month 24 | 65.3% (n=2,020) |
-| month 36 | n/a (n=0) |
+| month 35 | 54.5% (n=11) **(low sample -- indicative only)** |
+
+(The longest horizon shown is the model length minus 1 month -- the maximum tenure anyone can be observed for in a fixed-length simulation -- and its sample is necessarily small, since only the earliest starters survive that long inside the cohort's tracking window; treat it as directional, not a headline figure.)
 
 **Titration-phase discontinuation peaks at month 2** of therapy (titration window: 5 months) — this emerged from the hazard structure; no month was targeted in advance.
 
@@ -76,7 +78,8 @@ Medicare price-negotiation eligibility: year 9 post-approval — outside this mo
 
 - List price (WAC): $1,049.00/month
 - Insurance-channel net price (rebate gap only): $662.87/month
-- Blended net price, all channels, month 36 (rebate + channel-mix gap): $492.96/month
+- **Blended net price, all channels, 36-month average (rebate + channel-mix gap): $468.47/month — use this figure**
+- Blended net price, month-36 snapshot only (shown for trend, not for quoting as "the" blended price): $492.96/month
 - 36-month net revenue point estimate: $38.6M
 - 36-month net revenue, Monte Carlo P10/P50/P90: $32.0M / $36.8M / $41.9M
 - Probability the point estimate is beaten: 66.6%
