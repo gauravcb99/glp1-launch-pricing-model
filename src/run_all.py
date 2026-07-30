@@ -83,6 +83,36 @@ def assemble_results_json():
     part4 = load("part4_montecarlo_results.json")
     part5 = load("part5_price_optimization.json")
 
+    # ---- Scale-invariant derived figures (Fix 3) ----
+    # The 20,000-person cohort is a unit-normalized simulation sample for
+    # tracing state-transition mechanics, NOT a market-size forecast (see
+    # README "What this model does not do"). Absolute dollar/count totals
+    # below are cohort-scale and would change if N_ELIGIBLE_COHORT changed,
+    # even though nothing about the underlying mechanics would. Ratios,
+    # percentages, and per-10k-normalized figures do not have this problem
+    # and are reported first throughout RESULTS.md; absolute totals are
+    # confined to clearly labeled "Absolute figures" subsections.
+    scale_to_10k = 10_000 / part2["n_eligible_cohort"]
+
+    blended_net_price_36mo_avg = part3["overall_net_revenue_36mo"] / sum(
+        m["total_units"] for m in part3["monthly_waterfall"]
+    )
+    wac_to_blended_net_compression_pct = 1 - blended_net_price_36mo_avg / part3["launch_wac_monthly"]
+
+    base_scenario = next(s for s in part4["scenario_comparison"] if s["scenario"] == "base")
+    scenario_pct_delta_vs_base = [
+        {
+            "scenario": s["scenario"],
+            "net_revenue_pct_delta_vs_base": s["net_revenue_36mo"] / base_scenario["net_revenue_36mo"] - 1,
+            "patients_pct_delta_vs_base": s["patients_ever_on_therapy"] / base_scenario["patients_ever_on_therapy"] - 1,
+        }
+        for s in part4["scenario_comparison"]
+    ]
+
+    pa_funnel_pct_of_cohort = {
+        k: v / part2["n_eligible_cohort"] for k, v in part2["pa_funnel"].items() if isinstance(v, (int, float))
+    }
+
     results = {
         "project": "Hypothetical next-generation GLP-1 obesity therapeutic — launch pricing case",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -126,6 +156,12 @@ def assemble_results_json():
             "source_file": "outputs/part2_access_results.json",
             "random_seed": part2["random_seed"],
             "n_eligible_cohort": part2["n_eligible_cohort"],
+            "cohort_scale_note": (
+                "n_eligible_cohort is a unit-normalized simulation sample size, "
+                "not a market-size forecast — see pa_funnel_pct_of_cohort for "
+                "the scale-invariant version of every figure in pa_funnel below."
+            ),
+            "pa_funnel_pct_of_cohort": pa_funnel_pct_of_cohort,
             "pa_funnel": part2["pa_funnel"],
             "cumulative_discontinuation_by_horizon": part2["cumulative_discontinuation_by_horizon"],
             "peak_discontinuation_tenure_month": part2["peak_discontinuation_tenure_month"],
@@ -137,6 +173,13 @@ def assemble_results_json():
             "launch_cash_pay_monthly": part3["launch_cash_pay_monthly"],
             "ira_scenario_applied": part3["ira_scenario"],
             "overall_net_to_gross_ratio_36mo": part3["overall_net_to_gross_ratio"],
+            "wac_to_blended_net_compression_pct": wac_to_blended_net_compression_pct,
+            "wac_to_blended_net_compression_note": (
+                "Share of WAC lost between list price and the realized 36-month "
+                "blended net price per patient-month, across rebates AND "
+                "channel mix combined — a scale-invariant summary of the "
+                "'price you set vs. price you realize' gap."
+            ),
             "overall_gross_sales_36mo": part3["overall_gross_sales_36mo"],
             "overall_net_revenue_36mo": part3["overall_net_revenue_36mo"],
             "insurance_channel_only_net_price_per_patient_month": part3["insurance_channel_only_net_price_per_patient_month"],
@@ -155,6 +198,7 @@ def assemble_results_json():
             "tornado_ranking": part4["tornado_ranking"],
             "tornado_r_squared": part4["tornado_r_squared"],
             "scenario_comparison": part4["scenario_comparison"],
+            "scenario_comparison_pct_delta_vs_base": scenario_pct_delta_vs_base,
         },
         "part5_price_optimization": {
             "source_file": "outputs/part5_price_optimization.json",
@@ -165,8 +209,42 @@ def assemble_results_json():
             "constant_access_caveat": part5["constant_access_caveat"],
             "sweep": part5["sweep"],
         },
+        "normalized_per_10k_eligible": {
+            "description": (
+                "This project's simulated eligible cohort (N=20,000) is a "
+                "unit-normalized sample for tracing state-transition "
+                "mechanics, NOT a market-size forecast — see README 'What "
+                "this model does not do.' Every figure below is rescaled to "
+                "a fixed reference population of 10,000 eligible individuals "
+                "so it stays meaningful independent of the arbitrary cohort "
+                "size this particular simulation run used, and would be "
+                "identical if N_ELIGIBLE_COHORT were changed and the model "
+                "re-run — a check worth actually running, not just asserting."
+            ),
+            "scale_factor_applied": scale_to_10k,
+            "pa_funnel_per_10k_eligible": {k: v * scale_to_10k for k, v in part2["pa_funnel"].items() if isinstance(v, (int, float))},
+            "gtn_36mo_per_10k_eligible": {
+                "gross_sales": part3["overall_gross_sales_36mo"] * scale_to_10k,
+                "net_revenue": part3["overall_net_revenue_36mo"] * scale_to_10k,
+            },
+            "monte_carlo_net_revenue_distribution_per_10k_eligible": {
+                k: v * scale_to_10k for k, v in part4["net_revenue_distribution"].items()
+            },
+            "scenario_comparison_per_10k_eligible": [
+                {
+                    "scenario": s["scenario"],
+                    "net_revenue_36mo": s["net_revenue_36mo"] * scale_to_10k,
+                    "patients_ever_on_therapy": s["patients_ever_on_therapy"] * scale_to_10k,
+                }
+                for s in part4["scenario_comparison"]
+            ],
+        },
         "cross_part_synthesis": {
             "description": "The price-you-set-vs-price-you-realize chain, each figure traceable to its source part.",
+            "wac_to_blended_net_compression_pct": wac_to_blended_net_compression_pct,
+            "point_estimate_probability_of_being_beaten": part4["probability_below_base_case"],
+            "top_variance_driver": part4["tornado_ranking"][0]["label"],
+            "top_variance_driver_share_pct": part4["tornado_ranking"][0]["variance_share_pct"],
             "wac_list_price_monthly": part3["launch_wac_monthly"],
             "insurance_channel_net_price_monthly": part3["insurance_channel_only_net_price_per_patient_month"],
             # The canonical "blended net price" figure: total 36-month net
@@ -175,9 +253,7 @@ def assemble_results_json():
             # a single month's snapshot and NOT a single year's average, both
             # of which were reported ambiguously as "blended" in earlier,
             # less careful summaries of this project. Use THIS number.
-            "blended_net_price_monthly_36mo_average": (
-                part3["overall_net_revenue_36mo"] / sum(m["total_units"] for m in part3["monthly_waterfall"])
-            ),
+            "blended_net_price_monthly_36mo_average": blended_net_price_36mo_avg,
             # Kept separately, clearly labeled, because it's useful for
             # showing the upward trend over time (WAC step-ups, growing
             # covered-channel share) — but it is a MONTH-36 SNAPSHOT, not an
@@ -189,9 +265,6 @@ def assemble_results_json():
                 part4["net_revenue_distribution"]["p50_median"],
                 part4["net_revenue_distribution"]["p90"],
             ],
-            "point_estimate_probability_of_being_beaten": part4["probability_below_base_case"],
-            "top_variance_driver": part4["tornado_ranking"][0]["label"],
-            "top_variance_driver_share_pct": part4["tornado_ranking"][0]["variance_share_pct"],
         },
     }
     with open(OUTPUTS / "results.json", "w") as f:
@@ -282,7 +355,14 @@ def write_results_md(r):
 
     lines.append("## Part 2 — Longitudinal access and uptake model")
     lines.append("")
-    lines.append(f"Simulated eligible cohort: {part2['n_eligible_cohort']:,}. PA submitted: {part2['pa_funnel']['pa_submitted']:,}. Ever reached therapy: {part2['pa_funnel']['ever_reached_therapy']:,}. Ever abandoned: {part2['pa_funnel']['ever_abandoned']:,}.")
+    lines.append(
+        "**Scale-invariant first**: of the simulated eligible cohort, "
+        f"{part2['pa_funnel_pct_of_cohort']['pa_submitted']:.1%} ever submit a PA, "
+        f"{part2['pa_funnel_pct_of_cohort']['ever_reached_therapy']:.1%} ever reach "
+        f"therapy, {part2['pa_funnel_pct_of_cohort']['ever_abandoned']:.1%} are ever "
+        "abandoned. These percentages hold regardless of how large the "
+        "simulated cohort is; the raw counts do not — see Absolute figures below."
+    )
     lines.append("")
     # A sample below this size is flagged rather than presented with the same
     # visual confidence as the 12/24-month rows — same principle as the
@@ -308,40 +388,77 @@ def write_results_md(r):
     lines.append("")
     lines.append(f"**Titration-phase discontinuation peaks at month {part2['peak_discontinuation_tenure_month']}** of therapy (titration window: {part2['titration_window_months']} months) — this emerged from the hazard structure; no month was targeted in advance.")
     lines.append("")
+    lines.append("### Absolute figures (cohort-scale, not a market forecast)")
+    lines.append("")
+    lines.append(f"Simulated eligible cohort: {part2['n_eligible_cohort']:,}. PA submitted: {part2['pa_funnel']['pa_submitted']:,}. Ever reached therapy: {part2['pa_funnel']['ever_reached_therapy']:,}. Ever abandoned: {part2['pa_funnel']['ever_abandoned']:,}.")
+    lines.append("")
 
     lines.append("## Part 3 — Gross-to-net waterfall")
     lines.append("")
-    lines.append(f"Launch WAC: {fmt_money(part3['launch_wac_monthly'])}/mo. Launch cash-pay price: {fmt_money(part3['launch_cash_pay_monthly'])}/mo. IRA scenario applied: {part3['ira_scenario_applied']}.")
+    lines.append(
+        f"**Scale-invariant first**: overall net-to-gross ratio (36mo) "
+        f"{part3['overall_net_to_gross_ratio_36mo']:.1%}. WAC-to-blended-net "
+        f"compression: **{part3['wac_to_blended_net_compression_pct']:.1%}** of "
+        f"list price is lost between WAC and the realized 36-month blended net "
+        f"price per patient-month, across rebates and channel mix combined."
+    )
     lines.append("")
-    lines.append("| Year | Gross sales | Net revenue | Net-to-gross | Net $/patient-month |")
-    lines.append("|---|---|---|---|---|")
+    lines.append("| Year | Net-to-gross | Net $/patient-month |")
+    lines.append("|---|---|---|")
     for y in part3["yearly_waterfall"]:
-        lines.append(f"| {int(y['year'])} | {fmt_money(y['gross_sales'])} | {fmt_money(y['net_revenue'])} | {y['net_to_gross_ratio']:.1%} | {fmt_money(y['net_price_per_patient_month'])} |")
-    lines.append("")
-    lines.append(f"36-month total: gross {fmt_money(part3['overall_gross_sales_36mo'])}, net {fmt_money(part3['overall_net_revenue_36mo'])}, overall net-to-gross {part3['overall_net_to_gross_ratio_36mo']:.1%}.")
+        lines.append(f"| {int(y['year'])} | {y['net_to_gross_ratio']:.1%} | {fmt_money(y['net_price_per_patient_month'])} |")
     lines.append("")
     lines.append(f"**Insurance-channel-only net price: {fmt_money(part3['insurance_channel_only_net_price_per_patient_month'])}/patient-month**, vs. the Part 1 SSR Health commercial benchmark of {fmt_money(part3['ssr_health_commercial_net_price_benchmark_monthly'])}/month (a validation check, not a forced match).")
     lines.append("")
     lines.append(f"Medicare price-negotiation eligibility: year {part3['ira_negotiation_eligible_year_post_approval']} post-approval — outside this model's 3-year horizon, so no negotiated price is applied (informational only).")
     lines.append("")
+    lines.append("### Absolute figures (cohort-scale, not a market forecast)")
+    lines.append("")
+    lines.append(f"Launch WAC: {fmt_money(part3['launch_wac_monthly'])}/mo. Launch cash-pay price: {fmt_money(part3['launch_cash_pay_monthly'])}/mo. IRA scenario applied: {part3['ira_scenario_applied']}.")
+    lines.append("")
+    lines.append("| Year | Gross sales | Net revenue |")
+    lines.append("|---|---|---|")
+    for y in part3["yearly_waterfall"]:
+        lines.append(f"| {int(y['year'])} | {fmt_money(y['gross_sales'])} | {fmt_money(y['net_revenue'])} |")
+    lines.append("")
+    lines.append(f"36-month total: gross {fmt_money(part3['overall_gross_sales_36mo'])}, net {fmt_money(part3['overall_net_revenue_36mo'])}.")
+    lines.append("")
 
     lines.append("## Part 4 — Monte Carlo and sensitivity analysis")
     lines.append("")
-    dist = part4["net_revenue_distribution_36mo"]
-    lines.append(f"{part4['n_iterations']:,} iterations. 36-month net revenue distribution: mean {fmt_money(dist['mean'], True)}, P10 {fmt_money(dist['p10'], True)}, P50 {fmt_money(dist['p50_median'], True)}, P90 {fmt_money(dist['p90'], True)}.")
-    lines.append("")
-    lines.append(f"**Base case ({fmt_money(part4['base_case_net_revenue_36mo'], True)}) is beaten (i.e., actual net revenue falls below it) in {part4['probability_below_base_case']:.1%} of Monte Carlo draws** — the deterministic Part 3 point estimate is more optimistic than the model's own median.")
+    lines.append(
+        f"**Scale-invariant first**: base case is beaten (actual net revenue "
+        f"falls below the deterministic Part 3 estimate) in "
+        f"**{part4['probability_below_base_case']:.1%}** of {part4['n_iterations']:,} "
+        f"Monte Carlo draws — the point estimate is more optimistic than the "
+        f"model's own median."
+    )
     lines.append("")
     lines.append("### Tornado — contribution to variance in net revenue")
     lines.append("")
-    lines.append("| Driver | Share of variance | Net revenue swing (P10-P90) |")
-    lines.append("|---|---|---|")
+    lines.append("| Driver | Share of variance |")
+    lines.append("|---|---|")
     for row in part4["tornado_ranking"]:
-        lines.append(f"| {row['driver']} | {row['variance_share_pct']:.1f}% | {fmt_money(row['net_revenue_swing_p10_p90'], True)} |")
+        lines.append(f"| {row['driver']} | {row['variance_share_pct']:.1f}% |")
     lines.append("")
-    lines.append(f"(R² of the six-driver variance decomposition: {part4['tornado_r_squared']:.2f})")
+    lines.append(f"(R² of the six-driver variance decomposition: {part4['tornado_r_squared']:.2f}. Dollar swing per driver is in Absolute figures below.)")
     lines.append("")
-    lines.append("### Scenario comparison")
+    lines.append("### Scenario comparison — percentage deltas vs. base")
+    lines.append("")
+    lines.append("| Scenario | Net revenue vs. base | Patients treated vs. base |")
+    lines.append("|---|---|---|")
+    for row in part4["scenario_comparison_pct_delta_vs_base"]:
+        lines.append(f"| {row['scenario'].replace('_', ' ').title()} | {row['net_revenue_pct_delta_vs_base']:+.1%} | {row['patients_pct_delta_vs_base']:+.1%} |")
+    lines.append("")
+    lines.append("### Absolute figures (cohort-scale, not a market forecast)")
+    lines.append("")
+    dist = part4["net_revenue_distribution_36mo"]
+    lines.append(f"36-month net revenue distribution: mean {fmt_money(dist['mean'], True)}, P10 {fmt_money(dist['p10'], True)}, P50 {fmt_money(dist['p50_median'], True)}, P90 {fmt_money(dist['p90'], True)}. Base case: {fmt_money(part4['base_case_net_revenue_36mo'], True)}.")
+    lines.append("")
+    lines.append("| Driver | Net revenue swing (P10-P90) |")
+    lines.append("|---|---|")
+    for row in part4["tornado_ranking"]:
+        lines.append(f"| {row['driver']} | {fmt_money(row['net_revenue_swing_p10_p90'], True)} |")
     lines.append("")
     lines.append("| Scenario | Net revenue (36mo) | Patients ever on therapy |")
     lines.append("|---|---|---|")
@@ -384,13 +501,9 @@ def write_results_md(r):
         f"- **Net-revenue-max price, constant-access assumption (NOT a recommendation): "
         f"{fmt_money(part5['net_revenue_max_price_constant_access_monthly'])}/month**"
     )
-    lines.append(
-        f"- At that price: {fmt_money(part5['net_revenue_max_price_constant_access_36mo'], True)} "
-        f"net revenue, {part5['net_revenue_max_price_constant_access_patients_ever_on_therapy']:,} patients ever on therapy"
-    )
     lines.append("")
-    lines.append("| Launch price | Net revenue (36mo) | Patients ever on therapy | Net-to-gross |")
-    lines.append("|---|---|---|---|")
+    lines.append("| Launch price | Net-to-gross |")
+    lines.append("|---|---|")
     sample_prices = sorted(set([700, 900, 1100, 1300, 1500, 1699, 1900, 2100, 2300]))
     sweep_by_price = {row["price"]: row for row in part5["sweep"]}
     for target in sample_prices:
@@ -401,7 +514,24 @@ def write_results_md(r):
         )
         ntg = row["net_to_gross_ratio"]
         ntg_str = f"{ntg:.1%}" if ntg is not None else "n/a"
-        lines.append(f"| {fmt_money(row['price'])}{marker} | {fmt_money(row['net_revenue_36mo'], True)} | {row['patients_ever_on_therapy']:,} | {ntg_str} |")
+        lines.append(f"| {fmt_money(row['price'])}{marker} | {ntg_str} |")
+    lines.append("")
+    lines.append("### Absolute figures (cohort-scale, not a market forecast)")
+    lines.append("")
+    lines.append(
+        f"At the constant-access max price: {fmt_money(part5['net_revenue_max_price_constant_access_36mo'], True)} "
+        f"net revenue, {part5['net_revenue_max_price_constant_access_patients_ever_on_therapy']:,} patients ever on therapy."
+    )
+    lines.append("")
+    lines.append("| Launch price | Net revenue (36mo) | Patients ever on therapy |")
+    lines.append("|---|---|---|")
+    for target in sample_prices:
+        closest = min(sweep_by_price.keys(), key=lambda x: abs(x - target))
+        row = sweep_by_price[closest]
+        marker = " *(ceiling)*" if abs(closest - part5["conjoint_revenue_max_price_payer_panel"]) < 26 else (
+            " *(constant-access max)*" if abs(closest - part5["net_revenue_max_price_constant_access_monthly"]) < 26 else ""
+        )
+        lines.append(f"| {fmt_money(row['price'])}{marker} | {fmt_money(row['net_revenue_36mo'], True)} | {row['patients_ever_on_therapy']:,} |")
     lines.append("")
     lines.append(
         "(Full 33-point sweep in `outputs/part5_price_optimization.json`; figures "
@@ -414,6 +544,12 @@ def write_results_md(r):
 
     lines.append("## Cross-part synthesis — the price you set vs. the price you realize")
     lines.append("")
+    lines.append(f"- **WAC-to-blended-net compression: {xp['wac_to_blended_net_compression_pct']:.1%}** of list price is lost between WAC and the realized 36-month blended net price, across rebates and channel mix combined")
+    lines.append(f"- Probability the Part 3 point estimate is beaten by Monte Carlo draws: {xp['point_estimate_probability_of_being_beaten']:.1%}")
+    lines.append(f"- Top variance driver: **{xp['top_variance_driver']}** ({xp['top_variance_driver_share_pct']:.1f}% of variance)")
+    lines.append("")
+    lines.append("### Absolute figures (cohort-scale, not a market forecast)")
+    lines.append("")
     lines.append(f"- List price (WAC): {fmt_money(xp['wac_list_price_monthly'])}/month")
     lines.append(f"- Insurance-channel net price (rebate gap only): {fmt_money(xp['insurance_channel_net_price_monthly'])}/month")
     lines.append(f"- **Blended net price, all channels, 36-month average (rebate + channel-mix gap): {fmt_money(xp['blended_net_price_monthly_36mo_average'])}/month — use this figure**")
@@ -421,8 +557,30 @@ def write_results_md(r):
     lines.append(f"- 36-month net revenue point estimate: {fmt_money(xp['net_revenue_36mo_point_estimate'], True)}")
     p10, p50, p90 = xp["net_revenue_36mo_monte_carlo_p10_p50_p90"]
     lines.append(f"- 36-month net revenue, Monte Carlo P10/P50/P90: {fmt_money(p10, True)} / {fmt_money(p50, True)} / {fmt_money(p90, True)}")
-    lines.append(f"- Probability the point estimate is beaten: {xp['point_estimate_probability_of_being_beaten']:.1%}")
-    lines.append(f"- Top variance driver: **{xp['top_variance_driver']}** ({xp['top_variance_driver_share_pct']:.1f}% of variance)")
+    lines.append("")
+
+    lines.append("### Per-10,000-eligible normalized figures")
+    lines.append("")
+    lines.append(
+        "The absolute figures above are cohort-scale (this simulation used a "
+        "20,000-person eligible cohort — a unit-normalized sample, not a "
+        "market-size forecast). Rescaled to a fixed reference population of "
+        "10,000 eligible individuals so they stay meaningful independent of "
+        "that arbitrary choice:"
+    )
+    lines.append("")
+    n10k = r["normalized_per_10k_eligible"]
+    pa10k = n10k["pa_funnel_per_10k_eligible"]
+    gtn10k = n10k["gtn_36mo_per_10k_eligible"]
+    mc10k = n10k["monte_carlo_net_revenue_distribution_per_10k_eligible"]
+    lines.append(f"- PA submitted: {pa10k['pa_submitted']:,.0f} · ever reached therapy: {pa10k['ever_reached_therapy']:,.0f} · ever abandoned: {pa10k['ever_abandoned']:,.0f} (per 10,000 eligible)")
+    lines.append(f"- 36-month gross sales: {fmt_money(gtn10k['gross_sales'], True)} · net revenue: {fmt_money(gtn10k['net_revenue'], True)} (per 10,000 eligible)")
+    lines.append(f"- Monte Carlo net revenue (per 10,000 eligible): mean {fmt_money(mc10k['mean'], True)}, P10 {fmt_money(mc10k['p10'], True)}, P50 {fmt_money(mc10k['p50_median'], True)}, P90 {fmt_money(mc10k['p90'], True)}")
+    lines.append("")
+    lines.append("| Scenario (per 10,000 eligible) | Net revenue (36mo) | Patients ever on therapy |")
+    lines.append("|---|---|---|")
+    for row in n10k["scenario_comparison_per_10k_eligible"]:
+        lines.append(f"| {row['scenario'].replace('_', ' ').title()} | {fmt_money(row['net_revenue_36mo'], True)} | {row['patients_ever_on_therapy']:,.0f} |")
     lines.append("")
 
     with open(OUTPUTS / "RESULTS.md", "w") as f:

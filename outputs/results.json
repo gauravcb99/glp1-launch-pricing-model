@@ -1,6 +1,6 @@
 {
   "project": "Hypothetical next-generation GLP-1 obesity therapeutic \u2014 launch pricing case",
-  "generated_at_utc": "2026-07-30T17:21:52.872995+00:00",
+  "generated_at_utc": "2026-07-30T18:41:07.684451+00:00",
   "master_random_seed": 20260729,
   "note": "Every field below is read back from outputs/part{1..5}_*.json, which are themselves written directly by src/wtp_research.py, src/access_model.py, src/gtn_waterfall.py, src/monte_carlo.py, and src/price_optimization.py. Nothing in this file or in RESULTS.md is hand-transcribed.",
   "part1_wtp_research": {
@@ -702,6 +702,12 @@
     "source_file": "outputs/part2_access_results.json",
     "random_seed": 20260730,
     "n_eligible_cohort": 20000,
+    "cohort_scale_note": "n_eligible_cohort is a unit-normalized simulation sample size, not a market-size forecast \u2014 see pa_funnel_pct_of_cohort for the scale-invariant version of every figure in pa_funnel below.",
+    "pa_funnel_pct_of_cohort": {
+      "pa_submitted": 0.22065,
+      "ever_reached_therapy": 0.33545,
+      "ever_abandoned": 0.5873
+    },
     "pa_funnel": {
       "pa_submitted": 4413,
       "ever_reached_therapy": 6709,
@@ -738,6 +744,8 @@
     "launch_cash_pay_monthly": 367.15,
     "ira_scenario_applied": true,
     "overall_net_to_gross_ratio_36mo": 0.7468352918884255,
+    "wac_to_blended_net_compression_pct": 0.5534115257809531,
+    "wac_to_blended_net_compression_note": "Share of WAC lost between list price and the realized 36-month blended net price per patient-month, across rebates AND channel mix combined \u2014 a scale-invariant summary of the 'price you set vs. price you realize' gap.",
     "overall_gross_sales_36mo": 51643572.989125006,
     "overall_net_revenue_36mo": 38569242.90749438,
     "insurance_channel_only_net_price_per_patient_month": 662.8720769638013,
@@ -897,6 +905,28 @@
         "patients_ever_on_therapy": 10209,
         "patients_on_therapy_month36": 4468,
         "insured_net_price_per_patient_month": 662.8720769638013
+      }
+    ],
+    "scenario_comparison_pct_delta_vs_base": [
+      {
+        "scenario": "base",
+        "net_revenue_pct_delta_vs_base": 0.0,
+        "patients_pct_delta_vs_base": 0.0
+      },
+      {
+        "scenario": "aggressive_access",
+        "net_revenue_pct_delta_vs_base": 0.1520466091480368,
+        "patients_pct_delta_vs_base": 0.15069309882247728
+      },
+      {
+        "scenario": "premium_narrow",
+        "net_revenue_pct_delta_vs_base": -0.14036531885679393,
+        "patients_pct_delta_vs_base": -0.09628856759576687
+      },
+      {
+        "scenario": "cash_pay_forward",
+        "net_revenue_pct_delta_vs_base": 0.05524768593168172,
+        "patients_pct_delta_vs_base": 0.521687285735579
       }
     ]
   },
@@ -1240,8 +1270,54 @@
       }
     ]
   },
+  "normalized_per_10k_eligible": {
+    "description": "This project's simulated eligible cohort (N=20,000) is a unit-normalized sample for tracing state-transition mechanics, NOT a market-size forecast \u2014 see README 'What this model does not do.' Every figure below is rescaled to a fixed reference population of 10,000 eligible individuals so it stays meaningful independent of the arbitrary cohort size this particular simulation run used, and would be identical if N_ELIGIBLE_COHORT were changed and the model re-run \u2014 a check worth actually running, not just asserting.",
+    "scale_factor_applied": 0.5,
+    "pa_funnel_per_10k_eligible": {
+      "pa_submitted": 2206.5,
+      "ever_reached_therapy": 3354.5,
+      "ever_abandoned": 5873.0
+    },
+    "gtn_36mo_per_10k_eligible": {
+      "gross_sales": 25821786.494562503,
+      "net_revenue": 19284621.45374719
+    },
+    "monte_carlo_net_revenue_distribution_per_10k_eligible": {
+      "mean": 18462441.628931284,
+      "std": 1943587.676398358,
+      "p10": 16014743.088244496,
+      "p50_median": 18411382.68163862,
+      "p90": 20965945.43965105
+    },
+    "scenario_comparison_per_10k_eligible": [
+      {
+        "scenario": "base",
+        "net_revenue_36mo": 19284621.45374719,
+        "patients_ever_on_therapy": 3354.5
+      },
+      {
+        "scenario": "aggressive_access",
+        "net_revenue_36mo": 22216782.754492935,
+        "patients_ever_on_therapy": 3860.0
+      },
+      {
+        "scenario": "premium_narrow",
+        "net_revenue_36mo": 16577729.414359398,
+        "patients_ever_on_therapy": 3031.5
+      },
+      {
+        "scenario": "cash_pay_forward",
+        "net_revenue_36mo": 20350052.163135186,
+        "patients_ever_on_therapy": 5104.5
+      }
+    ]
+  },
   "cross_part_synthesis": {
     "description": "The price-you-set-vs-price-you-realize chain, each figure traceable to its source part.",
+    "wac_to_blended_net_compression_pct": 0.5534115257809531,
+    "point_estimate_probability_of_being_beaten": 0.6664,
+    "top_variance_driver": "Discontinuation hazard (overall scale)",
+    "top_variance_driver_share_pct": 64.6522110573983,
     "wac_list_price_monthly": 1049.0,
     "insurance_channel_net_price_monthly": 662.8720769638013,
     "blended_net_price_monthly_36mo_average": 468.47130945578016,
@@ -1251,9 +1327,6 @@
       32029486.17648899,
       36822765.36327724,
       41931890.8793021
-    ],
-    "point_estimate_probability_of_being_beaten": 0.6664,
-    "top_variance_driver": "Discontinuation hazard (overall scale)",
-    "top_variance_driver_share_pct": 64.6522110573983
+    ]
   }
 }

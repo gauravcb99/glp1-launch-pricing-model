@@ -404,10 +404,18 @@ Specific and unsparing, per the project's own ground rules:
   ($1,900) can exceed the conjoint ceiling ($1,699) in a way real payer
   behavior likely would not allow unchecked — treat it as "net-revenue-max
   if access holds constant," never as a launch-price recommendation.
-- **Part 2's 20,000-person cohort is a synthetic sample for tracing
-  state-transition mechanics, not a market-size forecast.** No claim in
-  this project should be read as "N patients nationally will use this
-  drug" — only as relative rates, timing, and channel mix.
+- **This entire pipeline is a cohort-scale model built on a unit-normalized
+  20,000-person eligible sample, not a market-size forecast — this applies
+  to every dollar figure downstream of Part 2, not just patient counts.**
+  Every absolute total in this project (36-month gross sales, net revenue,
+  the Monte Carlo distribution, scenario comparison dollars) would change
+  if `N_ELIGIBLE_COHORT` were set differently, even though nothing about
+  the underlying rates, ratios, or mechanics would. No claim in this
+  project should be read as "$X nationally" or "N patients nationally will
+  use this drug" — only as relative rates, ratios (net-to-gross, WAC-to-net
+  compression), and per-10,000-eligible normalized figures, all of which
+  `outputs/results.json` and `RESULTS.md` report ahead of the
+  corresponding absolute totals for exactly this reason.
 - **The Medicaid state-coverage share (13/50) uses a simple state-count
   proxy for population-weighted access, which is probably an
   OVERESTIMATE** — California, one of the largest state Medicaid

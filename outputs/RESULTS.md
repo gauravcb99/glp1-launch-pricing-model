@@ -1,6 +1,6 @@
 # Results — hypothetical next-generation GLP-1 obesity therapeutic launch pricing case
 
-Generated 2026-07-30T17:21:52.872995+00:00 | master random seed `20260729`
+Generated 2026-07-30T18:41:07.684451+00:00 | master random seed `20260729`
 
 Every figure below is machine-written from `outputs/part{1..5}_*.json` — see `outputs/results.json` for the full machine-readable version this file is rendered from.
 
@@ -28,7 +28,7 @@ A real willingness-to-pay study fields payer and cash-pay research separately an
 
 ## Part 2 — Longitudinal access and uptake model
 
-Simulated eligible cohort: 20,000. PA submitted: 4,413. Ever reached therapy: 6,709. Ever abandoned: 11,746.
+**Scale-invariant first**: of the simulated eligible cohort, 22.1% ever submit a PA, 33.5% ever reach therapy, 58.7% are ever abandoned. These percentages hold regardless of how large the simulated cohort is; the raw counts do not — see Absolute figures below.
 
 | Horizon | Cumulative discontinuation |
 |---|---|
@@ -40,42 +40,74 @@ Simulated eligible cohort: 20,000. PA submitted: 4,413. Ever reached therapy: 6,
 
 **Titration-phase discontinuation peaks at month 2** of therapy (titration window: 5 months) — this emerged from the hazard structure; no month was targeted in advance.
 
+### Absolute figures (cohort-scale, not a market forecast)
+
+Simulated eligible cohort: 20,000. PA submitted: 4,413. Ever reached therapy: 6,709. Ever abandoned: 11,746.
+
 ## Part 3 — Gross-to-net waterfall
 
-Launch WAC: $1,049.00/mo. Launch cash-pay price: $367.15/mo. IRA scenario applied: True.
+**Scale-invariant first**: overall net-to-gross ratio (36mo) 74.7%. WAC-to-blended-net compression: **55.3%** of list price is lost between WAC and the realized 36-month blended net price per patient-month, across rebates and channel mix combined.
 
-| Year | Gross sales | Net revenue | Net-to-gross | Net $/patient-month |
-|---|---|---|---|---|
-| 1 | $3,876,999.10 | $3,005,852.15 | 77.5% | $424.26 |
-| 2 | $21,772,747.66 | $16,424,429.35 | 75.4% | $456.83 |
-| 3 | $25,993,826.23 | $19,138,961.41 | 73.6% | $487.10 |
-
-36-month total: gross $51,643,572.99, net $38,569,242.91, overall net-to-gross 74.7%.
+| Year | Net-to-gross | Net $/patient-month |
+|---|---|---|
+| 1 | 77.5% | $424.26 |
+| 2 | 75.4% | $456.83 |
+| 3 | 73.6% | $487.10 |
 
 **Insurance-channel-only net price: $662.87/patient-month**, vs. the Part 1 SSR Health commercial benchmark of $708.33/month (a validation check, not a forced match).
 
 Medicare price-negotiation eligibility: year 9 post-approval — outside this model's 3-year horizon, so no negotiated price is applied (informational only).
 
+### Absolute figures (cohort-scale, not a market forecast)
+
+Launch WAC: $1,049.00/mo. Launch cash-pay price: $367.15/mo. IRA scenario applied: True.
+
+| Year | Gross sales | Net revenue |
+|---|---|---|
+| 1 | $3,876,999.10 | $3,005,852.15 |
+| 2 | $21,772,747.66 | $16,424,429.35 |
+| 3 | $25,993,826.23 | $19,138,961.41 |
+
+36-month total: gross $51,643,572.99, net $38,569,242.91.
+
 ## Part 4 — Monte Carlo and sensitivity analysis
 
-2,500 iterations. 36-month net revenue distribution: mean $36.9M, P10 $32.0M, P50 $36.8M, P90 $41.9M.
-
-**Base case ($38.6M) is beaten (i.e., actual net revenue falls below it) in 66.6% of Monte Carlo draws** — the deterministic Part 3 point estimate is more optimistic than the model's own median.
+**Scale-invariant first**: base case is beaten (actual net revenue falls below the deterministic Part 3 estimate) in **66.6%** of 2,500 Monte Carlo draws — the point estimate is more optimistic than the model's own median.
 
 ### Tornado — contribution to variance in net revenue
 
-| Driver | Share of variance | Net revenue swing (P10-P90) |
+| Driver | Share of variance |
+|---|---|
+| discontinuation_hazard_scale | 64.7% |
+| competitor_response_scale | 24.8% |
+| pa_approval_rate | 6.7% |
+| commercial_rebate_pct | 3.2% |
+| medicaid_coverage_share | 0.6% |
+| share_340b | 0.0% |
+
+(R² of the six-driver variance decomposition: 0.97. Dollar swing per driver is in Absolute figures below.)
+
+### Scenario comparison — percentage deltas vs. base
+
+| Scenario | Net revenue vs. base | Patients treated vs. base |
 |---|---|---|
-| discontinuation_hazard_scale | 64.7% | $8.3M |
-| competitor_response_scale | 24.8% | $5.1M |
-| pa_approval_rate | 6.7% | $2.7M |
-| commercial_rebate_pct | 3.2% | $1.8M |
-| medicaid_coverage_share | 0.6% | $0.8M |
-| share_340b | 0.0% | $0.1M |
+| Base | +0.0% | +0.0% |
+| Aggressive Access | +15.2% | +15.1% |
+| Premium Narrow | -14.0% | -9.6% |
+| Cash Pay Forward | +5.5% | +52.2% |
 
-(R² of the six-driver variance decomposition: 0.97)
+### Absolute figures (cohort-scale, not a market forecast)
 
-### Scenario comparison
+36-month net revenue distribution: mean $36.9M, P10 $32.0M, P50 $36.8M, P90 $41.9M. Base case: $38.6M.
+
+| Driver | Net revenue swing (P10-P90) |
+|---|---|
+| discontinuation_hazard_scale | $8.3M |
+| competitor_response_scale | $5.1M |
+| pa_approval_rate | $2.7M |
+| commercial_rebate_pct | $1.8M |
+| medicaid_coverage_share | $0.8M |
+| share_340b | $0.1M |
 
 | Scenario | Net revenue (36mo) | Patients ever on therapy |
 |---|---|---|
@@ -92,23 +124,44 @@ The conjoint revenue-max price is a CEILING on what a static demand curve suppor
 
 - Conjoint revenue-max price (payer panel, static ceiling): $1,699.00/month
 - **Net-revenue-max price, constant-access assumption (NOT a recommendation): $1,900.00/month**
-- At that price: $51.1M net revenue, 6,542 patients ever on therapy
 
-| Launch price | Net revenue (36mo) | Patients ever on therapy | Net-to-gross |
-|---|---|---|---|
-| $700.00 | $37.9M | 7,129 | 77.6% |
-| $900.00 | $41.2M | 7,075 | 75.8% |
-| $1,100.00 | $44.3M | 7,004 | 74.4% |
-| $1,300.00 | $46.8M | 6,954 | 73.3% |
-| $1,500.00 | $48.8M | 6,837 | 72.3% |
-| $1,700.00 *(ceiling)* | $50.1M | 6,707 | 71.5% |
-| $1,900.00 *(constant-access max)* | $51.1M | 6,542 | 70.9% |
-| $2,100.00 | $51.0M | 6,292 | 70.4% |
-| $2,300.00 | $50.8M | 6,011 | 69.9% |
+| Launch price | Net-to-gross |
+|---|---|
+| $700.00 | 77.6% |
+| $900.00 | 75.8% |
+| $1,100.00 | 74.4% |
+| $1,300.00 | 73.3% |
+| $1,500.00 | 72.3% |
+| $1,700.00 *(ceiling)* | 71.5% |
+| $1,900.00 *(constant-access max)* | 70.9% |
+| $2,100.00 | 70.4% |
+| $2,300.00 | 69.9% |
+
+### Absolute figures (cohort-scale, not a market forecast)
+
+At the constant-access max price: $51.1M net revenue, 6,542 patients ever on therapy.
+
+| Launch price | Net revenue (36mo) | Patients ever on therapy |
+|---|---|---|
+| $700.00 | $37.9M | 7,129 |
+| $900.00 | $41.2M | 7,075 |
+| $1,100.00 | $44.3M | 7,004 |
+| $1,300.00 | $46.8M | 6,954 |
+| $1,500.00 | $48.8M | 6,837 |
+| $1,700.00 *(ceiling)* | $50.1M | 6,707 |
+| $1,900.00 *(constant-access max)* | $51.1M | 6,542 |
+| $2,100.00 | $51.0M | 6,292 |
+| $2,300.00 | $50.8M | 6,011 |
 
 (Full 33-point sweep in `outputs/part5_price_optimization.json`; figures `price_optimization_frontier.png` and `price_optimization_curve.png` show the complete curve — net revenue is a shallow, genuinely interior maximum near the constant-access max price, verified by extending the sweep well beyond it and confirming a real decline, not a truncated boundary artifact.)
 
 ## Cross-part synthesis — the price you set vs. the price you realize
+
+- **WAC-to-blended-net compression: 55.3%** of list price is lost between WAC and the realized 36-month blended net price, across rebates and channel mix combined
+- Probability the Part 3 point estimate is beaten by Monte Carlo draws: 66.6%
+- Top variance driver: **Discontinuation hazard (overall scale)** (64.7% of variance)
+
+### Absolute figures (cohort-scale, not a market forecast)
 
 - List price (WAC): $1,049.00/month
 - Insurance-channel net price (rebate gap only): $662.87/month
@@ -116,5 +169,18 @@ The conjoint revenue-max price is a CEILING on what a static demand curve suppor
 - Blended net price, month-36 snapshot only (shown for trend, not for quoting as "the" blended price): $492.96/month
 - 36-month net revenue point estimate: $38.6M
 - 36-month net revenue, Monte Carlo P10/P50/P90: $32.0M / $36.8M / $41.9M
-- Probability the point estimate is beaten: 66.6%
-- Top variance driver: **Discontinuation hazard (overall scale)** (64.7% of variance)
+
+### Per-10,000-eligible normalized figures
+
+The absolute figures above are cohort-scale (this simulation used a 20,000-person eligible cohort — a unit-normalized sample, not a market-size forecast). Rescaled to a fixed reference population of 10,000 eligible individuals so they stay meaningful independent of that arbitrary choice:
+
+- PA submitted: 2,206 · ever reached therapy: 3,354 · ever abandoned: 5,873 (per 10,000 eligible)
+- 36-month gross sales: $25.8M · net revenue: $19.3M (per 10,000 eligible)
+- Monte Carlo net revenue (per 10,000 eligible): mean $18.5M, P10 $16.0M, P50 $18.4M, P90 $21.0M
+
+| Scenario (per 10,000 eligible) | Net revenue (36mo) | Patients ever on therapy |
+|---|---|---|
+| Base | $19.3M | 3,354 |
+| Aggressive Access | $22.2M | 3,860 |
+| Premium Narrow | $16.6M | 3,032 |
+| Cash Pay Forward | $20.4M | 5,104 |
