@@ -1,5 +1,16 @@
 # GLP-1 launch pricing case: what you set vs. what you realize
 
+This project simulates the launch-pricing decision for a hypothetical
+next-generation GLP-1 obesity drug end to end — willingness-to-pay research,
+a 36-month access and persistence model, a statutory gross-to-net waterfall,
+a 2,500-run Monte Carlo, and a price-optimization sweep, all machine-computed
+and cross-checked against each other. **What it found**: payers and cash-pay
+patients value the product roughly 2x differently ($1,699 vs. $849/month),
+over half of list price (55.3%) compresses away before it becomes realized
+net revenue, and patient discontinuation — not pricing strategy or access
+negotiation — is by far the largest driver of 3-year revenue uncertainty
+(64.7% of variance, more than double every other modeled driver combined).
+
 A portfolio project modeling the launch pricing decision for a **hypothetical
 next-generation GLP-1 obesity therapeutic** in the US market. Every number
 quoted anywhere in this README is machine-written to `outputs/results.json`
