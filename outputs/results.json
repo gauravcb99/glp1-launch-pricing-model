@@ -1,6 +1,6 @@
 {
   "project": "Hypothetical next-generation GLP-1 obesity therapeutic \u2014 launch pricing case",
-  "generated_at_utc": "2026-07-30T18:48:25.097871+00:00",
+  "generated_at_utc": "2026-07-30T19:41:05.725126+00:00",
   "master_random_seed": 20260729,
   "note": "Every field below is read back from outputs/part{1..5}_*.json, which are themselves written directly by src/wtp_research.py, src/access_model.py, src/gtn_waterfall.py, src/monte_carlo.py, and src/price_optimization.py. Nothing in this file or in RESULTS.md is hand-transcribed.",
   "part1_wtp_research": {

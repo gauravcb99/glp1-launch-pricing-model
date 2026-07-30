@@ -1,6 +1,6 @@
 # Results — hypothetical next-generation GLP-1 obesity therapeutic launch pricing case
 
-Generated 2026-07-30T18:48:25.097871+00:00 | master random seed `20260729`
+Generated 2026-07-30T19:41:05.725126+00:00 | master random seed `20260729`
 
 Every figure below is machine-written from `outputs/part{1..5}_*.json` — see `outputs/results.json` for the full machine-readable version this file is rendered from.
 

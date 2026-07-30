@@ -87,9 +87,31 @@ def apply_driver_overrides(draw: dict, orig_hazard_baseline: float, orig_uptake_
 
 
 def apply_named_overrides(overrides: dict):
-    """For deterministic scenario runs (Part 4 SCENARIOS), not random draws."""
+    """
+    For deterministic scenario runs (Part 4 SCENARIOS), not random draws.
+
+    BUG FIXED HERE: gtn_waterfall.py's cash price is computed from
+    LAUNCH_CASH_PAY_MONTHLY (a value precomputed once from CASH_PAY_TO_WAC_
+    RATIO at parameters.py import time), NOT recomputed from CASH_PAY_TO_WAC_
+    RATIO at call time — that decoupling was deliberate (Fix 2, so sweeping
+    LAUNCH_WAC_MONTHLY in price_optimization.py wouldn't silently drag cash
+    price along with it). But it meant the cash_pay_forward scenario's
+    "CASH_PAY_TO_WAC_RATIO": 0.22 override did nothing to the actual price
+    used anywhere — setattr updated an attribute nothing reads directly
+    anymore. Caught by the fresh-clone reproducibility check in the final
+    step (cash_pay_forward's net revenue silently differed from every
+    previously-reported number: $54.4M vs. the stale $40.7M cited
+    throughout Fix 3/4 and both deliverable files, all of which were
+    computed before this decoupling and never re-verified after it).
+    Recomputing the derived constant here, at override-application time,
+    is the fix — this is the ONLY overridden attribute in SCENARIOS that
+    feeds a cached derived value rather than being read live at point of
+    use (verified directly, not assumed, for all other override keys).
+    """
     for name, value in overrides.items():
         setattr(p, name, value)
+    if "CASH_PAY_TO_WAC_RATIO" in overrides:
+        p.LAUNCH_CASH_PAY_MONTHLY = round(p.LAUNCH_WAC_MONTHLY * p.CASH_PAY_TO_WAC_RATIO, 2)
 
 
 def run_pipeline_once(seed: int) -> dict:
@@ -200,6 +222,12 @@ def run_scenarios() -> pd.DataFrame:
     # from the same clean baseline and "base" (empty overrides) reflects
     # parameters.py's actual documented values.
     all_overridden_keys = {k for overrides in p.SCENARIOS.values() for k in overrides}
+    # LAUNCH_CASH_PAY_MONTHLY is a DERIVED attribute apply_named_overrides
+    # also mutates whenever CASH_PAY_TO_WAC_RATIO is overridden — it must be
+    # snapshotted and restored too, even though no SCENARIOS dict names it
+    # directly, or cash_pay_forward's fix would leak into later scenarios.
+    if any("CASH_PAY_TO_WAC_RATIO" in overrides for overrides in p.SCENARIOS.values()):
+        all_overridden_keys.add("LAUNCH_CASH_PAY_MONTHLY")
     true_defaults = {k: getattr(p, k) for k in all_overridden_keys}
 
     rows = []
