@@ -1,6 +1,6 @@
 {
   "project": "Hypothetical next-generation GLP-1 obesity therapeutic \u2014 launch pricing case",
-  "generated_at_utc": "2026-07-30T17:07:55.961924+00:00",
+  "generated_at_utc": "2026-07-30T17:21:52.872995+00:00",
   "master_random_seed": 20260729,
   "note": "Every field below is read back from outputs/part{1..5}_*.json, which are themselves written directly by src/wtp_research.py, src/access_model.py, src/gtn_waterfall.py, src/monte_carlo.py, and src/price_optimization.py. Nothing in this file or in RESULTS.md is hand-transcribed.",
   "part1_wtp_research": {
@@ -694,9 +694,9 @@
     },
     "methodology_note": "Each of the three methods (Gabor-Granger, Van Westendorp, conjoint) is run INDEPENDENTLY on each panel. There is no pooled/reconciled cross-panel estimate in this file by design \u2014 see README.md 'Why the panels diverge, and why that is the point.' Within a panel, compare the three methods. Across panels, expect divergence; that divergence is the finding, not noise to average away.",
     "conjoint_revenue_max_price_payer_panel": 1699.0,
-    "conjoint_revenue_max_price_note": "This is a CEILING on what a static demand curve supports at a single point in time, not a launch-price recommendation \u2014 see part5_price_optimization.recommended_launch_price_monthly for the price that maximizes net revenue once volume is allowed to respond to price across the full access+GTN pipeline.",
+    "conjoint_revenue_max_price_note": "This is a CEILING on what a static demand curve supports at a single point in time, not a launch-price recommendation \u2014 see part5_price_optimization.net_revenue_max_price_constant_access_monthly for the price that maximizes net revenue once volume is allowed to respond to price across the full access+GTN pipeline (that figure is ALSO not a recommendation \u2014 see its own caveat field, since it holds payer PA/coverage behavior constant across the whole sweep).",
     "base_pipeline_price_monthly": 1049.0,
-    "base_pipeline_price_note": "This is the price Parts 2-4's base case, Monte Carlo, and scenario comparison actually run on \u2014 a legacy figure from an earlier pooled-panel conjoint model (see Fix 1), NOT equal to conjoint_revenue_max_price_payer_panel above or to part5_price_optimization.recommended_launch_price_monthly. Left unchanged per Fix 2(a) ('keep $1,049 as the analytical anchor'); Part 5's recommended price is reported alongside as an additive finding, not fed back into the base pipeline."
+    "base_pipeline_price_note": "This is the price Parts 2-4's base case, Monte Carlo, and scenario comparison actually run on \u2014 a legacy figure from an earlier pooled-panel conjoint model (see Fix 1), NOT equal to conjoint_revenue_max_price_payer_panel above or to Part 5's constant-access net-revenue-max price. Left unchanged per Fix 2(a) ('keep $1,049 as the analytical anchor'); Part 5 is reported alongside as an additive finding, not fed back into the base pipeline."
   },
   "part2_access_model": {
     "source_file": "outputs/part2_access_results.json",
@@ -903,10 +903,10 @@
   "part5_price_optimization": {
     "source_file": "outputs/part5_price_optimization.json",
     "conjoint_revenue_max_price_payer_panel": 1699.0,
-    "recommended_launch_price_monthly": 1900.0,
-    "recommended_price_net_revenue_36mo": 51071220.05393107,
-    "recommended_price_patients_ever_on_therapy": 6542,
-    "recommendation_note": "recommended_launch_price_monthly maximizes 36-month NET revenue across the full access+GTN pipeline with volume responding to price via the payer-panel conjoint share curve. This is NOT the same point as conjoint_revenue_max_price_payer_panel, which maximizes a static demand curve at a single point in time with no downstream access/rebate dynamics.",
+    "net_revenue_max_price_constant_access_monthly": 1900.0,
+    "net_revenue_max_price_constant_access_36mo": 51071220.05393107,
+    "net_revenue_max_price_constant_access_patients_ever_on_therapy": 6542,
+    "constant_access_caveat": "THIS IS NOT A LAUNCH-PRICE RECOMMENDATION. net_revenue_max_price_constant_access_monthly is the price that maximizes 36-month net revenue in this sweep ONLY under the assumption that payer PA approval rates and coverage/formulary behavior stay exactly as sourced/calibrated in Part 2 at every price tested -- this sweep does not model payers becoming more restrictive as price rises. The only price-response mechanism here is the payer PANEL's own conjoint preference share (a demand-side effect: would a payer decision-maker prefer this product over competitors at this price), not a supply-side access effect (would a payer's P&T committee actually approve PAs or place this drug on formulary at this price). Real payer behavior plausibly DOES get more restrictive at higher list prices -- that is the exact mechanism Part 4's scenario comparison shows mattering (aggressive_access trades deeper rebates for broader coverage) -- but no citable, quantifiable price-to-restrictiveness relationship was found to model it directly here, and one was not invented. This is why this sweep's net-revenue-maximizing price can exceed the conjoint ceiling in a way real payer access behavior likely would not allow unchecked. Treat this figure as 'net-revenue-maximizing price if access holds constant,' not as what to charge.",
     "sweep": [
       {
         "price": 700,

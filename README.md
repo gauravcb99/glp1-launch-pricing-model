@@ -190,14 +190,32 @@ static revenue-max ceiling.
 | Price | Value | What it is |
 |---|---|---|
 | Conjoint revenue-max (payer panel) | $1,699/mo | A CEILING — what a static demand curve supports for a fixed patient pool at one point in time |
-| Recommended launch price | $1,900/mo | Maximizes 36-month NET revenue once volume is allowed to respond to price (Part 5 sweep) |
+| Net-revenue-max, constant-access assumption | $1,900/mo | Maximizes 36-month NET revenue once volume responds to price via payer preference — **NOT a launch-price recommendation** (see below for why) |
 | Base pipeline price | $1,049/mo | The legacy figure Parts 2-4's base case, Monte Carlo, and scenario comparison actually run on (an earlier pooled-panel estimate, kept unchanged per this project's fix log rather than silently swapped in) |
+
+**Why the $1,900 figure is explicitly not a recommendation**: it holds
+payer PA approval rates and coverage/formulary behavior exactly constant
+at every price tested. The only price-response mechanism it models is the
+payer panel's own conjoint preference share — a demand-side effect (would
+a payer decision-maker prefer this over competitors at this price), not a
+supply-side access effect (would a payer's P&T committee actually approve
+PAs or grant formulary placement at this price). Real payer behavior
+plausibly gets more restrictive as list price rises — that is the exact
+mechanism behind Part 4's finding that aggressive-access beats the
+revenue-max price — but no citable, quantifiable price-to-restrictiveness
+relationship was found in the literature to model that response directly
+(checked specifically: only general demand-price-elasticity research and
+qualitative rebate-economics discussion turned up, neither giving a
+defensible slope), and none was invented to fill the gap. That is exactly
+why this figure can exceed the conjoint ceiling in a way real payer access
+behavior likely would not allow unchecked. Read it as "net-revenue-maximizing
+price if access holds constant," not as what to charge.
 
 The base pipeline price was deliberately NOT updated to either newer figure
 when Part 1 and Part 5 were added — see `outputs/results.json`,
 `part1_wtp_research.base_pipeline_price_note`, for why, and treat every
-Part 2-4 dollar figure elsewhere in this README as computed at $1,049,
-not at the recommended $1,900.
+Part 2-4 dollar figure elsewhere in this README as computed at $1,049, not
+at the constant-access $1,900 figure.
 
 **The price you set vs. the price you realize:**
 
@@ -273,20 +291,28 @@ premium-narrow strategy's higher unit economics ($760/patient-month vs.
 $564-663 for the other scenarios) are not enough to offset its much lower
 volume.
 
-**Price optimization confirms the same pattern quantitatively.** Sweeping
-launch price from $700-$2,300/month, with volume responding to price via
-the payer panel's own conjoint share-of-preference curve (real data from
-Part 1, not a fabricated elasticity — see `src/price_optimization.py`),
-36-month net revenue peaks at **$1,900/month ($51.1M, 6,542 patients)** —
-*above*, not below, the $1,699 conjoint ceiling. This is not the
-"aggressive access wins" story repeating itself: because Part 2's access
-model doesn't otherwise vary coverage/PA behavior by price, the only
-volume response modeled here is the payer segment's own preference decay,
-which is gentle enough that a higher price still nets more revenue right
-up to about $1,900 before the volume loss catches up. The revenue curve
-was checked well past this point (through $2,300) to confirm a genuine
-decline, not a truncated sweep — this project made exactly that mistake
-once already during this fix (see Fix 1's price-sweep bug) and re-verified
+**Price optimization does NOT repeat the "aggressive access wins" story —
+and the reason why is itself the finding.** Sweeping launch price from
+$700-$2,300/month, with volume responding to price via the payer panel's
+own conjoint share-of-preference curve (real data from Part 1, not a
+fabricated elasticity — see `src/price_optimization.py`), 36-month net
+revenue peaks at **$1,900/month ($51.1M, 6,542 patients)** — *above*, not
+below, the $1,699 conjoint ceiling, and above the aggressive-access
+scenario's implied price too. That is because this sweep holds payer PA
+approval and coverage/formulary behavior exactly constant at every price —
+the only volume response modeled is the payer segment's own preference
+decay, which is gentle enough that a higher price still nets more revenue
+right up to about $1,900. Part 4's scenario comparison shows a DIFFERENT
+mechanism (payers becoming more willing to cover at a deeper rebate)
+beating a high price; this sweep cannot represent that mechanism at all,
+because no citable, quantifiable price-to-restrictiveness relationship
+was found in the literature to model it, and none was invented to fill
+the gap (see the Key Findings caveat above). So this $1,900 figure and
+Part 4's aggressive-access finding are not in tension — they are answers
+to two different, non-overlapping questions. The revenue curve here was
+checked well past its peak (through $2,300) to confirm a genuine decline,
+not a truncated sweep — this project made exactly that mistake once
+already during this fix (see Fix 1's price-sweep bug) and re-verified
 directly here rather than assume it was fixed elsewhere.
 
 ## Why the panels diverge, and why that is the point
@@ -365,6 +391,19 @@ Specific and unsparing, per the project's own ground rules:
   assumptions by definition** — there is no trial for a product that
   doesn't exist. Every such assumption is flagged in `parameters.py` and
   swept in Part 4's sensitivity analysis where it matters most.
+- **Part 5's price-optimization sweep does not model payer access response
+  to price at all** — PA approval rates and coverage/formulary behavior
+  are held exactly constant across the entire sweep. It models only a
+  demand-side effect (the payer panel's own conjoint preference decay),
+  not the supply-side effect (payers getting more restrictive at higher
+  asks) that Part 4's scenario comparison shows actually matters. This was
+  a deliberate choice, not an oversight: no citable, quantifiable
+  price-to-restrictiveness relationship was found in the literature to
+  model that response directly, and none was invented to fill the gap.
+  This is exactly why Part 5's constant-access net-revenue-max price
+  ($1,900) can exceed the conjoint ceiling ($1,699) in a way real payer
+  behavior likely would not allow unchecked — treat it as "net-revenue-max
+  if access holds constant," never as a launch-price recommendation.
 - **Part 2's 20,000-person cohort is a synthetic sample for tracing
   state-transition mechanics, not a market-size forecast.** No claim in
   this project should be read as "N patients nationally will use this

@@ -104,20 +104,22 @@ def assemble_results_json():
             "conjoint_revenue_max_price_note": (
                 "This is a CEILING on what a static demand curve supports at a "
                 "single point in time, not a launch-price recommendation — see "
-                "part5_price_optimization.recommended_launch_price_monthly for "
-                "the price that maximizes net revenue once volume is allowed to "
-                "respond to price across the full access+GTN pipeline."
+                "part5_price_optimization.net_revenue_max_price_constant_access_monthly "
+                "for the price that maximizes net revenue once volume is allowed to "
+                "respond to price across the full access+GTN pipeline (that figure is "
+                "ALSO not a recommendation — see its own caveat field, since it holds "
+                "payer PA/coverage behavior constant across the whole sweep)."
             ),
             "base_pipeline_price_monthly": p.LAUNCH_WAC_MONTHLY,
             "base_pipeline_price_note": (
                 "This is the price Parts 2-4's base case, Monte Carlo, and "
                 "scenario comparison actually run on — a legacy figure from an "
                 "earlier pooled-panel conjoint model (see Fix 1), NOT equal to "
-                "conjoint_revenue_max_price_payer_panel above or to "
-                "part5_price_optimization.recommended_launch_price_monthly. Left "
-                "unchanged per Fix 2(a) ('keep $1,049 as the analytical anchor'); "
-                "Part 5's recommended price is reported alongside as an additive "
-                "finding, not fed back into the base pipeline."
+                "conjoint_revenue_max_price_payer_panel above or to Part 5's "
+                "constant-access net-revenue-max price. Left unchanged per Fix "
+                "2(a) ('keep $1,049 as the analytical anchor'); Part 5 is "
+                "reported alongside as an additive finding, not fed back into "
+                "the base pipeline."
             ),
         },
         "part2_access_model": {
@@ -157,10 +159,10 @@ def assemble_results_json():
         "part5_price_optimization": {
             "source_file": "outputs/part5_price_optimization.json",
             "conjoint_revenue_max_price_payer_panel": part5["conjoint_revenue_max_price_payer_panel"],
-            "recommended_launch_price_monthly": part5["recommended_launch_price_monthly"],
-            "recommended_price_net_revenue_36mo": part5["recommended_price_net_revenue_36mo"],
-            "recommended_price_patients_ever_on_therapy": part5["recommended_price_patients_ever_on_therapy"],
-            "recommendation_note": part5["recommendation_note"],
+            "net_revenue_max_price_constant_access_monthly": part5["net_revenue_max_price_constant_access_monthly"],
+            "net_revenue_max_price_constant_access_36mo": part5["net_revenue_max_price_constant_access_36mo"],
+            "net_revenue_max_price_constant_access_patients_ever_on_therapy": part5["net_revenue_max_price_constant_access_patients_ever_on_therapy"],
+            "constant_access_caveat": part5["constant_access_caveat"],
             "sweep": part5["sweep"],
         },
         "cross_part_synthesis": {
@@ -347,17 +349,31 @@ def write_results_md(r):
         lines.append(f"| {row['scenario'].replace('_', ' ').title()} | {fmt_money(row['net_revenue_36mo'], True)} | {row['patients_ever_on_therapy']:,} |")
     lines.append("")
 
-    lines.append("## Part 5 — Price optimization: ceiling vs. recommendation")
+    lines.append("## Part 5 — Price optimization: ceiling vs. constant-access net-revenue max")
     lines.append("")
     lines.append(
         "The conjoint revenue-max price is a CEILING on what a static demand curve "
         "supports at a single point in time — it assumes a fixed pool of patients "
-        "and asks only which price extracts the most value from them. It is not a "
-        "launch-price recommendation. This sweep runs the full access + GTN "
-        "pipeline across a range of launch prices, letting volume respond to price "
-        "via the payer panel's own conjoint share-of-preference curve (real, "
-        "already-sourced data from Part 1 — not a fabricated elasticity), to find "
-        "where 36-month NET revenue actually peaks."
+        "and asks only which price extracts the most value from them. This sweep "
+        "runs the full access + GTN pipeline across a range of launch prices, "
+        "letting volume respond to price via the payer panel's own conjoint "
+        "share-of-preference curve (real, already-sourced data from Part 1 — not "
+        "a fabricated elasticity), to find where 36-month NET revenue peaks under "
+        "that mechanism alone."
+    )
+    lines.append("")
+    lines.append(
+        "**Neither number below is a launch-price recommendation.** The second one "
+        "specifically holds payer PA approval rates and coverage/formulary behavior "
+        "exactly constant at every price tested — it models a demand-side "
+        "preference effect only, not the supply-side access response (payers "
+        "getting more restrictive at higher asks) that Part 4's scenario "
+        "comparison shows actually matters. No citable, quantifiable price-to-"
+        "restrictiveness relationship was found to model that response directly "
+        "(checked specifically — see the constant-access caveat in "
+        "`outputs/results.json`), and none was invented to fill the gap. That is "
+        "exactly why this figure can exceed the conjoint ceiling in a way real "
+        "payer behavior likely would not allow unchecked."
     )
     lines.append("")
     lines.append(
@@ -365,12 +381,12 @@ def write_results_md(r):
         f"{fmt_money(part5['conjoint_revenue_max_price_payer_panel'])}/month"
     )
     lines.append(
-        f"- **Recommended launch price (full-pipeline net-revenue max): "
-        f"{fmt_money(part5['recommended_launch_price_monthly'])}/month**"
+        f"- **Net-revenue-max price, constant-access assumption (NOT a recommendation): "
+        f"{fmt_money(part5['net_revenue_max_price_constant_access_monthly'])}/month**"
     )
     lines.append(
-        f"- At the recommended price: {fmt_money(part5['recommended_price_net_revenue_36mo'], True)} "
-        f"net revenue, {part5['recommended_price_patients_ever_on_therapy']:,} patients ever on therapy"
+        f"- At that price: {fmt_money(part5['net_revenue_max_price_constant_access_36mo'], True)} "
+        f"net revenue, {part5['net_revenue_max_price_constant_access_patients_ever_on_therapy']:,} patients ever on therapy"
     )
     lines.append("")
     lines.append("| Launch price | Net revenue (36mo) | Patients ever on therapy | Net-to-gross |")
@@ -381,7 +397,7 @@ def write_results_md(r):
         closest = min(sweep_by_price.keys(), key=lambda x: abs(x - target))
         row = sweep_by_price[closest]
         marker = " *(ceiling)*" if abs(closest - part5["conjoint_revenue_max_price_payer_panel"]) < 26 else (
-            " *(recommended)*" if abs(closest - part5["recommended_launch_price_monthly"]) < 26 else ""
+            " *(constant-access max)*" if abs(closest - part5["net_revenue_max_price_constant_access_monthly"]) < 26 else ""
         )
         ntg = row["net_to_gross_ratio"]
         ntg_str = f"{ntg:.1%}" if ntg is not None else "n/a"
@@ -391,8 +407,8 @@ def write_results_md(r):
         "(Full 33-point sweep in `outputs/part5_price_optimization.json`; figures "
         "`price_optimization_frontier.png` and `price_optimization_curve.png` show "
         "the complete curve — net revenue is a shallow, genuinely interior maximum "
-        "near the recommended price, verified by extending the sweep well beyond "
-        "it and confirming a real decline, not a truncated boundary artifact.)"
+        "near the constant-access max price, verified by extending the sweep well "
+        "beyond it and confirming a real decline, not a truncated boundary artifact.)"
     )
     lines.append("")
 

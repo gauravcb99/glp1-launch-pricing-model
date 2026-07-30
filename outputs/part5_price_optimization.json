@@ -1,9 +1,9 @@
 {
   "conjoint_revenue_max_price_payer_panel": 1699.0,
-  "recommended_launch_price_monthly": 1900.0,
-  "recommended_price_net_revenue_36mo": 51071220.05393107,
-  "recommended_price_patients_ever_on_therapy": 6542,
-  "recommendation_note": "recommended_launch_price_monthly maximizes 36-month NET revenue across the full access+GTN pipeline with volume responding to price via the payer-panel conjoint share curve. This is NOT the same point as conjoint_revenue_max_price_payer_panel, which maximizes a static demand curve at a single point in time with no downstream access/rebate dynamics.",
+  "net_revenue_max_price_constant_access_monthly": 1900.0,
+  "net_revenue_max_price_constant_access_36mo": 51071220.05393107,
+  "net_revenue_max_price_constant_access_patients_ever_on_therapy": 6542,
+  "constant_access_caveat": "THIS IS NOT A LAUNCH-PRICE RECOMMENDATION. net_revenue_max_price_constant_access_monthly is the price that maximizes 36-month net revenue in this sweep ONLY under the assumption that payer PA approval rates and coverage/formulary behavior stay exactly as sourced/calibrated in Part 2 at every price tested -- this sweep does not model payers becoming more restrictive as price rises. The only price-response mechanism here is the payer PANEL's own conjoint preference share (a demand-side effect: would a payer decision-maker prefer this product over competitors at this price), not a supply-side access effect (would a payer's P&T committee actually approve PAs or place this drug on formulary at this price). Real payer behavior plausibly DOES get more restrictive at higher list prices -- that is the exact mechanism Part 4's scenario comparison shows mattering (aggressive_access trades deeper rebates for broader coverage) -- but no citable, quantifiable price-to-restrictiveness relationship was found to model it directly here, and one was not invented. This is why this sweep's net-revenue-maximizing price can exceed the conjoint ceiling in a way real payer access behavior likely would not allow unchecked. Treat this figure as 'net-revenue-maximizing price if access holds constant,' not as what to charge.",
   "sweep": [
     {
       "price": 700,

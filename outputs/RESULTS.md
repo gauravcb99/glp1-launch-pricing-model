@@ -1,6 +1,6 @@
 # Results — hypothetical next-generation GLP-1 obesity therapeutic launch pricing case
 
-Generated 2026-07-30T17:07:55.961924+00:00 | master random seed `20260729`
+Generated 2026-07-30T17:21:52.872995+00:00 | master random seed `20260729`
 
 Every figure below is machine-written from `outputs/part{1..5}_*.json` — see `outputs/results.json` for the full machine-readable version this file is rendered from.
 
@@ -14,9 +14,9 @@ Each method is run independently on the payer panel and the cash-pay panel — t
 | Van Westendorp (PMC / OPP / IPP / PME) | $481.03 / $481.03 / $660.96 / $773.80 | $246.98 / $299.44 / $328.88 / $392.58 |
 | Conjoint (revenue-max) | $1,699.00/mo | $849.00/mo |
 
-**Conjoint revenue-max price (payer panel): $1,699.00/month.** This is a CEILING on what a static demand curve supports at a single point in time, not a launch-price recommendation — see part5_price_optimization.recommended_launch_price_monthly for the price that maximizes net revenue once volume is allowed to respond to price across the full access+GTN pipeline.
+**Conjoint revenue-max price (payer panel): $1,699.00/month.** This is a CEILING on what a static demand curve supports at a single point in time, not a launch-price recommendation — see part5_price_optimization.net_revenue_max_price_constant_access_monthly for the price that maximizes net revenue once volume is allowed to respond to price across the full access+GTN pipeline (that figure is ALSO not a recommendation — see its own caveat field, since it holds payer PA/coverage behavior constant across the whole sweep).
 
-Base pipeline price: $1,049.00/month. This is the price Parts 2-4's base case, Monte Carlo, and scenario comparison actually run on — a legacy figure from an earlier pooled-panel conjoint model (see Fix 1), NOT equal to conjoint_revenue_max_price_payer_panel above or to part5_price_optimization.recommended_launch_price_monthly. Left unchanged per Fix 2(a) ('keep $1,049 as the analytical anchor'); Part 5's recommended price is reported alongside as an additive finding, not fed back into the base pipeline.
+Base pipeline price: $1,049.00/month. This is the price Parts 2-4's base case, Monte Carlo, and scenario comparison actually run on — a legacy figure from an earlier pooled-panel conjoint model (see Fix 1), NOT equal to conjoint_revenue_max_price_payer_panel above or to Part 5's constant-access net-revenue-max price. Left unchanged per Fix 2(a) ('keep $1,049 as the analytical anchor'); Part 5 is reported alongside as an additive finding, not fed back into the base pipeline.
 
 Conjoint attribute importance, payer panel: price 28.5%, efficacy 18.9%, dosing_route 4.6%, tolerability 12.4%, coverage_tier 35.7%
 
@@ -84,13 +84,15 @@ Medicare price-negotiation eligibility: year 9 post-approval — outside this mo
 | Premium Narrow | $33.2M | 6,063 |
 | Cash Pay Forward | $40.7M | 10,209 |
 
-## Part 5 — Price optimization: ceiling vs. recommendation
+## Part 5 — Price optimization: ceiling vs. constant-access net-revenue max
 
-The conjoint revenue-max price is a CEILING on what a static demand curve supports at a single point in time — it assumes a fixed pool of patients and asks only which price extracts the most value from them. It is not a launch-price recommendation. This sweep runs the full access + GTN pipeline across a range of launch prices, letting volume respond to price via the payer panel's own conjoint share-of-preference curve (real, already-sourced data from Part 1 — not a fabricated elasticity), to find where 36-month NET revenue actually peaks.
+The conjoint revenue-max price is a CEILING on what a static demand curve supports at a single point in time — it assumes a fixed pool of patients and asks only which price extracts the most value from them. This sweep runs the full access + GTN pipeline across a range of launch prices, letting volume respond to price via the payer panel's own conjoint share-of-preference curve (real, already-sourced data from Part 1 — not a fabricated elasticity), to find where 36-month NET revenue peaks under that mechanism alone.
+
+**Neither number below is a launch-price recommendation.** The second one specifically holds payer PA approval rates and coverage/formulary behavior exactly constant at every price tested — it models a demand-side preference effect only, not the supply-side access response (payers getting more restrictive at higher asks) that Part 4's scenario comparison shows actually matters. No citable, quantifiable price-to-restrictiveness relationship was found to model that response directly (checked specifically — see the constant-access caveat in `outputs/results.json`), and none was invented to fill the gap. That is exactly why this figure can exceed the conjoint ceiling in a way real payer behavior likely would not allow unchecked.
 
 - Conjoint revenue-max price (payer panel, static ceiling): $1,699.00/month
-- **Recommended launch price (full-pipeline net-revenue max): $1,900.00/month**
-- At the recommended price: $51.1M net revenue, 6,542 patients ever on therapy
+- **Net-revenue-max price, constant-access assumption (NOT a recommendation): $1,900.00/month**
+- At that price: $51.1M net revenue, 6,542 patients ever on therapy
 
 | Launch price | Net revenue (36mo) | Patients ever on therapy | Net-to-gross |
 |---|---|---|---|
@@ -100,11 +102,11 @@ The conjoint revenue-max price is a CEILING on what a static demand curve suppor
 | $1,300.00 | $46.8M | 6,954 | 73.3% |
 | $1,500.00 | $48.8M | 6,837 | 72.3% |
 | $1,700.00 *(ceiling)* | $50.1M | 6,707 | 71.5% |
-| $1,900.00 *(recommended)* | $51.1M | 6,542 | 70.9% |
+| $1,900.00 *(constant-access max)* | $51.1M | 6,542 | 70.9% |
 | $2,100.00 | $51.0M | 6,292 | 70.4% |
 | $2,300.00 | $50.8M | 6,011 | 69.9% |
 
-(Full 33-point sweep in `outputs/part5_price_optimization.json`; figures `price_optimization_frontier.png` and `price_optimization_curve.png` show the complete curve — net revenue is a shallow, genuinely interior maximum near the recommended price, verified by extending the sweep well beyond it and confirming a real decline, not a truncated boundary artifact.)
+(Full 33-point sweep in `outputs/part5_price_optimization.json`; figures `price_optimization_frontier.png` and `price_optimization_curve.png` show the complete curve — net revenue is a shallow, genuinely interior maximum near the constant-access max price, verified by extending the sweep well beyond it and confirming a real decline, not a truncated boundary artifact.)
 
 ## Cross-part synthesis — the price you set vs. the price you realize
 

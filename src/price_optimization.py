@@ -25,6 +25,25 @@ fix that decoupled it from LAUNCH_WAC_MONTHLY) — WAC and the cash-pay
 price are two independently-set numbers (Fix 1), and sweeping one must not
 silently move the other.
 
+IMPORTANT LIMITATION, STATED HERE AND NOT SOFTENED ELSEWHERE: the only
+price-response mechanism in this sweep is the payer PANEL's own conjoint
+preference share — a demand-side effect (would a payer decision-maker
+prefer this product over competitors at this price). It is NOT a
+supply-side access effect: Part 2's PA approval rates and coverage/
+formulary behavior are held exactly constant at every price tested in this
+sweep. Real payer behavior plausibly gets more restrictive as list price
+rises — that is the exact mechanism behind Part 4's finding that
+aggressive-access (deeper rebates bought with broader coverage) beats the
+revenue-max price — but no citable, quantifiable price-to-restrictiveness
+relationship was found in the literature to model that directly (checked
+specifically for this; only general demand-price-elasticity research and
+qualitative rebate-economics discussion turned up, neither of which gives
+a defensible slope), and one was not invented to fill the gap. This sweep's
+net-revenue-maximizing price should be read as "constant-access net-revenue
+max," not as a launch-price recommendation — it can and does exceed the
+conjoint ceiling in a way real payer access response likely would not
+allow unchecked.
+
 Run standalone: `python src/price_optimization.py` from the project root.
 """
 
@@ -148,7 +167,7 @@ def run_price_optimization_sweep() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def plot_efficient_frontier(sweep_df: pd.DataFrame, recommended_price: float, ceiling_price: float):
+def plot_efficient_frontier(sweep_df: pd.DataFrame, constant_access_max_price: float, ceiling_price: float):
     apply_style()
     fig, ax = plt.subplots(figsize=(8, 6))
     sc = ax.scatter(
@@ -161,11 +180,12 @@ def plot_efficient_frontier(sweep_df: pd.DataFrame, recommended_price: float, ce
     cbar = fig.colorbar(sc, ax=ax)
     cbar.set_label("Launch WAC ($/month)")
 
-    rec_row = sweep_df.loc[sweep_df["price"] == recommended_price].iloc[0]
+    rec_row = sweep_df.loc[sweep_df["price"] == constant_access_max_price].iloc[0]
     ceil_row = sweep_df.iloc[(sweep_df["price"] - ceiling_price).abs().argsort()[:1]].iloc[0]
     ax.scatter(
         [rec_row["patients_ever_on_therapy"]], [rec_row["net_revenue_36mo"] / 1e6],
-        color=CATEGORICAL[6], s=140, marker="*", zorder=5, label=f"Recommended (${recommended_price:,.0f})",
+        color=CATEGORICAL[6], s=140, marker="*", zorder=5,
+        label=f"Net-rev max, constant access (${constant_access_max_price:,.0f})",
     )
     ax.scatter(
         [ceil_row["patients_ever_on_therapy"]], [ceil_row["net_revenue_36mo"] / 1e6],
@@ -181,15 +201,15 @@ def plot_efficient_frontier(sweep_df: pd.DataFrame, recommended_price: float, ce
     plt.close(fig)
 
 
-def plot_price_vs_net_revenue(sweep_df: pd.DataFrame, recommended_price: float, ceiling_price: float):
+def plot_price_vs_net_revenue(sweep_df: pd.DataFrame, constant_access_max_price: float, ceiling_price: float):
     apply_style()
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(sweep_df["price"], sweep_df["net_revenue_36mo"] / 1e6, color=CATEGORICAL[0], linewidth=2, marker="o", markersize=3)
-    ax.axvline(recommended_price, color=CATEGORICAL[6], linewidth=1.5, linestyle="--", label=f"Recommended ${recommended_price:,.0f}")
-    ax.axvline(ceiling_price, color=CATEGORICAL[1], linewidth=1.5, linestyle=":", label=f"Conjoint ceiling ${ceiling_price:,.0f}")
+    ax.axvline(constant_access_max_price, color=CATEGORICAL[6], linewidth=1.5, linestyle="--", label=f"Net-rev max, constant access (${constant_access_max_price:,.0f})")
+    ax.axvline(ceiling_price, color=CATEGORICAL[1], linewidth=1.5, linestyle=":", label=f"Conjoint ceiling (${ceiling_price:,.0f})")
     ax.set_xlabel("Launch WAC ($/month)")
     ax.set_ylabel("36-month net revenue ($M)")
-    ax.set_title("Net revenue vs. launch price (volume responds via payer conjoint share curve)", loc="left", fontsize=12, color="#0b0b0b")
+    ax.set_title("Net revenue vs. launch price — payer PA/coverage behavior held CONSTANT", loc="left", fontsize=11.5, color="#0b0b0b")
     ax.legend(loc="best", fontsize=9)
     fig.tight_layout()
     fig.savefig(FIGURES / "price_optimization_curve.png")
@@ -201,24 +221,40 @@ def main():
     sweep_df = run_price_optimization_sweep()
 
     best_idx = sweep_df["net_revenue_36mo"].idxmax()
-    recommended_price = float(sweep_df.loc[best_idx, "price"])
+    constant_access_max_price = float(sweep_df.loc[best_idx, "price"])
     ceiling_price = p.PRICE_OPTIMIZATION_REFERENCE_PRICE
 
-    plot_efficient_frontier(sweep_df, recommended_price, ceiling_price)
-    plot_price_vs_net_revenue(sweep_df, recommended_price, ceiling_price)
+    plot_efficient_frontier(sweep_df, constant_access_max_price, ceiling_price)
+    plot_price_vs_net_revenue(sweep_df, constant_access_max_price, ceiling_price)
 
     results = {
         "conjoint_revenue_max_price_payer_panel": ceiling_price,
-        "recommended_launch_price_monthly": recommended_price,
-        "recommended_price_net_revenue_36mo": float(sweep_df.loc[best_idx, "net_revenue_36mo"]),
-        "recommended_price_patients_ever_on_therapy": int(sweep_df.loc[best_idx, "patients_ever_on_therapy"]),
-        "recommendation_note": (
-            "recommended_launch_price_monthly maximizes 36-month NET revenue "
-            "across the full access+GTN pipeline with volume responding to "
-            "price via the payer-panel conjoint share curve. This is "
-            "NOT the same point as conjoint_revenue_max_price_payer_panel, "
-            "which maximizes a static demand curve at a single point in "
-            "time with no downstream access/rebate dynamics."
+        "net_revenue_max_price_constant_access_monthly": constant_access_max_price,
+        "net_revenue_max_price_constant_access_36mo": float(sweep_df.loc[best_idx, "net_revenue_36mo"]),
+        "net_revenue_max_price_constant_access_patients_ever_on_therapy": int(sweep_df.loc[best_idx, "patients_ever_on_therapy"]),
+        "constant_access_caveat": (
+            "THIS IS NOT A LAUNCH-PRICE RECOMMENDATION. "
+            "net_revenue_max_price_constant_access_monthly is the price that "
+            "maximizes 36-month net revenue in this sweep ONLY under the "
+            "assumption that payer PA approval rates and coverage/formulary "
+            "behavior stay exactly as sourced/calibrated in Part 2 at every "
+            "price tested -- this sweep does not model payers becoming more "
+            "restrictive as price rises. The only price-response mechanism "
+            "here is the payer PANEL's own conjoint preference share (a "
+            "demand-side effect: would a payer decision-maker prefer this "
+            "product over competitors at this price), not a supply-side "
+            "access effect (would a payer's P&T committee actually approve "
+            "PAs or place this drug on formulary at this price). Real payer "
+            "behavior plausibly DOES get more restrictive at higher list "
+            "prices -- that is the exact mechanism Part 4's scenario "
+            "comparison shows mattering (aggressive_access trades deeper "
+            "rebates for broader coverage) -- but no citable, quantifiable "
+            "price-to-restrictiveness relationship was found to model it "
+            "directly here, and one was not invented. This is why this "
+            "sweep's net-revenue-maximizing price can exceed the conjoint "
+            "ceiling in a way real payer access behavior likely would not "
+            "allow unchecked. Treat this figure as 'net-revenue-maximizing "
+            "price if access holds constant,' not as what to charge."
         ),
         "sweep": sweep_df.to_dict(orient="records"),
     }
@@ -226,9 +262,9 @@ def main():
     with open(OUTPUTS / "part5_price_optimization.json", "w") as f:
         json.dump(results, f, indent=2, default=float)
 
-    print(f"  Conjoint revenue-max ceiling (payer panel, static demand curve): ${ceiling_price:,.0f}")
-    print(f"  Recommended launch price (full-pipeline net-revenue max):        ${recommended_price:,.0f}")
-    print(f"  At recommended price: net revenue ${sweep_df.loc[best_idx, 'net_revenue_36mo']/1e6:,.1f}M, "
+    print(f"  Conjoint revenue-max ceiling (payer panel, static demand curve):        ${ceiling_price:,.0f}")
+    print(f"  Net-revenue-max price, CONSTANT ACCESS assumption (not a recommendation): ${constant_access_max_price:,.0f}")
+    print(f"  At that price: net revenue ${sweep_df.loc[best_idx, 'net_revenue_36mo']/1e6:,.1f}M, "
           f"{sweep_df.loc[best_idx, 'patients_ever_on_therapy']:,} patients ever on therapy")
     print(f"  Wrote: {OUTPUTS / 'part5_price_optimization.json'}")
     print(f"  Figures: {FIGURES}")
