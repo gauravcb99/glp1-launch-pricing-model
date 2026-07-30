@@ -1,0 +1,410 @@
+# GLP-1 launch pricing case: what you set vs. what you realize
+
+A portfolio project modeling the launch pricing decision for a **hypothetical
+next-generation GLP-1 obesity therapeutic** in the US market. Every number
+quoted anywhere in this README is machine-written to `outputs/results.json`
+and `outputs/RESULTS.md` by the pipeline in `src/` — nothing here is
+hand-transcribed, and nothing is asserted that the code does not compute.
+
+## The question this project answers
+
+Launch pricing is usually presented as one number: "what should the price
+be?" That's the wrong question for a specialty drug with heavy utilization
+management and statutory rebate exposure. The real question is **what price
+do you set, and what price do you actually realize** after payer mix,
+prior authorization, patient persistence, and rebates — and **is that gap a
+number you can move, or just something that happens to you?**
+
+This project answers both halves:
+
+1. **Price research (Part 1).** Three standard pricing-research methods —
+   Gabor-Granger, Van Westendorp, and a discrete-choice conjoint — applied to
+   a synthetic respondent panel whose reservation prices are anchored to real
+   GLP-1 market data. Output: a launch WAC recommendation.
+2. **Realization (Parts 2-4).** A 36-month agent-level simulation of who
+   actually gets on therapy (access, prior authorization, persistence), a
+   statutory gross-to-net waterfall (Medicaid URA, 340B, commercial rebates,
+   copay assistance, IRA effects), and a 2,500-iteration Monte Carlo showing
+   which uncertainty actually drives the outcome.
+
+**IMPORTANT — what is real and what is synthetic.** The drug itself, its
+price, its efficacy, and every "patient" in this project are entirely
+synthetic. Nothing here is a fielded survey or real claims data. What is
+real: every price anchor, clinical trial result, statutory formula, and
+regulatory citation this synthetic world is built from — each one is cited
+with a URL and access date in `parameters.py` and in the source list below.
+Variable names, output labels, and this README all say "simulated" where
+that's what's meant, and never use "AI" or "ML" for what is, throughout,
+statistical estimation and rules-engine simulation.
+
+## How to run it
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+python src/run_all.py          # full pipeline, ~7-8 minutes (Part 4's Monte Carlo dominates)
+python -m pytest tests/ -v     # 14 tests: statutory arithmetic + reproducibility
+```
+
+Or run any part standalone (each writes its own `outputs/partN_*.json` and
+figures, and Part 3 needs Part 2's output file to already exist):
+
+```bash
+python src/wtp_research.py     # Part 1
+python src/access_model.py     # Part 2
+python src/gtn_waterfall.py    # Part 3 (reads outputs/part2_access_results.json)
+python src/monte_carlo.py      # Part 4 (re-runs Parts 2+3 in-memory, 2,500x)
+```
+
+Every script sets `parameters.RANDOM_SEED` (or a documented offset of it) at
+the top and logs the seed used into its output JSON — same inputs produce
+identical outputs, verified in `tests/test_reproducibility.py`.
+
+## Repository layout
+
+```
+parameters.py           every assumption, every one sourced or flagged ASSUMPTION
+src/
+  wtp_research.py        Part 1: Gabor-Granger, Van Westendorp, conjoint
+  access_model.py        Part 2: longitudinal cohort, PA, persistence
+  gtn_waterfall.py        Part 3: gross-to-net bridge incl. statutory layers
+  monte_carlo.py          Part 4: simulation and sensitivity
+  run_all.py              single entry point, end to end
+  style.py                shared chart styling (validated colorblind-safe palette)
+tests/
+  test_statutory.py       URA and 340B arithmetic against hand-worked cases
+  test_reproducibility.py
+outputs/
+  results.json             every headline figure, machine-written
+  RESULTS.md               human-readable summary
+  part{1..4}_*.json        each part's full detailed output
+  figures/                 all 13 figures
+```
+
+## Methodology by module
+
+### Part 1 — willingness-to-pay research (`src/wtp_research.py`)
+
+Two synthetic respondent panels: 400 simulated payer/formulary
+decision-makers and 600 simulated cash-pay consumers, each with a
+heterogeneous lognormal reservation price anchored to real market data (SSR
+Health net price for payers, blended LillyDirect/NovoCare self-pay pricing
+for cash-pay). Three methods run against these panels:
+
+- **Gabor-Granger**: sequential price-ladder acceptance, modeled as a
+  logistic (not deterministic-cliff) function of price vs. reservation
+  price, on the cash-pay panel.
+- **Van Westendorp PSM**: four-question price sensitivity meter, deriving
+  the standard PMC/IPP/PME/OPP intersections from simulated per-respondent
+  threshold prices, on the cash-pay panel.
+- **Conjoint / discrete choice**: a full-factorial synthetic choice-based
+  conjoint (price, efficacy, dosing route, tolerability, coverage tier),
+  fit via maximum-likelihood conditional logit (McFadden), on the pooled
+  payer + cash-pay panel. A "true vs. estimated part-worth" recovery check
+  is reported directly in the output — the estimated coefficients land
+  within a few percent of the hidden data-generating truth, validating that
+  the simulate-then-estimate pipeline actually works, not just runs.
+
+### Part 2 — longitudinal access and uptake model (`src/access_model.py`)
+
+20,000 simulated eligible individuals, simulated month-by-month for 36
+months (vectorized numpy, not a per-agent Python loop). Each individual has
+BMI class, T2D/cardiovascular/sleep-apnea comorbidity flags, and a payer
+type drawn from real US insurance-mix data. Payer-specific access rules are
+modeled explicitly: Medicare Part D's statutory weight-loss exclusion with
+the real Wegovy-precedent cardiovascular-indication carve-out; Medicaid
+state-by-state coverage variation; commercial coverage gated by employer
+size; and a cash-pay/DTC channel for everyone else. A real PA process
+(submission, ~40% first-pass approval, appeal, 80.7% appeal-overturn rate,
+CMS-mandated decision timing) produces genuine delay and abandonment. A
+monthly discontinuation hazard — varying by titration-phase dose escalation
+(sourced to the real Zepbound label schedule), individual GI tolerability,
+and coverage stability — produces persistence curves and a
+titration-phase discontinuation spike that **emerges from the hazard
+structure**; no month was targeted in advance (see Key Findings).
+
+### Part 3 — gross-to-net waterfall (`src/gtn_waterfall.py`)
+
+Takes Part 1's launch price and Part 2's monthly patient counts (by channel
+and payer type) and computes, layer by layer: gross sales at WAC,
+distribution fees, commercial rebates, manufacturer copay assistance
+(modeled on the real Zepbound savings-card structure, including the
+accumulator/maximizer dynamic), Medicaid's statutory Unit Rebate Amount
+computed from the actual formula (`max(AMP × 23.1%, AMP − Best Price)` plus
+a CPI-U inflation penalty, 42 CFR 447.509), the 340B ceiling price
+(`AMP − URA`, 42 CFR Part 10), returns/chargebacks, and an IRA scenario
+layer (post-2025 Part D Manufacturer Discount Program vs. the legacy
+Coverage Gap Discount, plus the IRA-created Medicare inflation rebate). The
+statutory arithmetic is independently verified against hand-worked numbers
+in `tests/test_statutory.py`.
+
+### Part 4 — Monte Carlo and sensitivity analysis (`src/monte_carlo.py`)
+
+Runs the full Part 2 + Part 3 pipeline 2,500 times, redrawing six genuinely
+uncertain parameters each iteration from documented Triangular
+distributions (PA approval rate, discontinuation hazard scale, commercial
+rebate depth, Medicaid coverage share, 340B volume share, and a competitor
+price-response proxy) plus a fresh random seed for the underlying agent
+simulation. The tornado ranking is a standardized-regression variance
+decomposition across the 2,500 draws (R²=0.97), not an eyeballed
+one-at-a-time sweep. A separate, deterministic four-scenario comparison
+(base / aggressive access / premium narrow / cash-pay-forward) shows the
+access-vs-margin trade-off directly.
+
+## Key findings (from `outputs/results.json`)
+
+**Launch price: $1,049.00/month WAC**, selected from Part 1's conjoint
+method (see reconciliation below for why, over the other two methods).
+
+**The price you set vs. the price you realize:**
+
+| Stage | Monthly price |
+|---|---|
+| List price (WAC) | $1,049.00 |
+| Insurance-channel net price (rebate gap only) | $662.87 |
+| Blended net price, all channels, month 36 (rebate + channel-mix gap) | $492.96 |
+
+The insurance-channel figure landed within 6.4% of the independently sourced
+SSR Health commercial net-price benchmark ($708.33/month) — a validation
+check the model was not tuned to force, since the commercial rebate
+percentage feeding it was calibrated for a different reason (see
+`parameters.py COMMERCIAL_REBATE_PCT_OF_WAC`) before this comparison was run.
+
+**Access:** of the 20,000-person simulated eligible cohort, 4,413 ever
+submit a prior authorization, 6,709 ever reach therapy (via PA approval or
+direct/switched cash-pay), and 11,746 are ultimately never treated.
+
+**Persistence:** cumulative discontinuation is 45.6% at 12 months and 65.3%
+at 24 months, both inside the sourced real-world range (30-65%, from
+real-world GLP-1 claims literature). The titration-phase discontinuation
+spike **peaks at month 2** of therapy — this number was not chosen; the
+hazard was built to rise across the titration window in proportion to real
+dose-response nausea data, and month 2 is where the rising hazard and the
+shrinking at-risk population actually crossed when simulated.
+
+**Revenue:** 36-month gross sales of $51.6M produce $38.6M of net revenue
+(74.7% overall net-to-gross, blending the low-priced but high-volume
+cash-pay channel with the higher-priced but heavily rebated insurance
+channel).
+
+**The Monte Carlo says the point estimate is optimistic.** Across 2,500
+iterations, 36-month net revenue has P10/P50/P90 of $32.0M / $36.8M / $41.9M
+— the Part 3 point estimate ($38.6M) is *beaten* (i.e., actual net revenue
+comes in below it) in 66.6% of draws. If this project had only reported the
+single deterministic number, it would have overstated the likely outcome.
+
+**The headline sensitivity finding — discontinuation hazard, not price or
+access policy, dominates net revenue uncertainty:**
+
+| Driver | Share of variance |
+|---|---|
+| Discontinuation hazard (overall scale) | 64.7% |
+| Competitor price response (uptake scale) | 24.8% |
+| PA first-submission approval rate | 6.7% |
+| Commercial rebate depth | 3.2% |
+| Medicaid coverage share (channel mix) | 0.6% |
+| 340B share of volume | 0.0% |
+
+This was not decided in advance — it is the model's output. The practical
+implication: for this product, a persistence/adherence program is a bigger
+lever on 3-year revenue than any single pricing or access-strategy decision
+modeled here.
+
+**Scenario comparison — volume beats margin in this model:**
+
+| Scenario | Net revenue (36mo) | Patients ever on therapy |
+|---|---|---|
+| Base | $38.6M | 6,709 |
+| Aggressive access | $44.4M | 7,720 |
+| Premium narrow | $33.2M | 6,063 |
+| Cash-pay-forward | $40.7M | 10,209 |
+
+Both aggressive-access and cash-pay-forward beat the base case on total net
+revenue *despite* lower per-patient net price than premium-narrow — the
+premium-narrow strategy's higher unit economics ($760/patient-month vs.
+$564-663 for the other scenarios) are not enough to offset its much lower
+volume.
+
+## The three-method reconciliation
+
+Gabor-Granger recommended $299/month. Van Westendorp recommended an
+acceptable range of $244-395 (OPP $291). The conjoint recommended $1,049 —
+more than 3x the other two. This is a real disagreement, not noise, and the
+reason is visible directly in how each method was built, not a mystery to
+wave away.
+
+**Why they disagree.** Gabor-Granger and Van Westendorp were both run on
+the cash-pay panel alone, testing the product in isolation with no
+competitive frame of reference — a respondent is only asked "would you pay
+$X for this," never "would you pay $X for this instead of the alternative
+at $Y." Both methods are also structurally anchored to whatever population
+they're run on: this panel's reservation prices were built from real
+self-pay list prices ($299-499 for Zepbound vials, $349 for Wegovy), so
+naturally the "revenue-maximizing" price both methods find sits in that
+same self-pay neighborhood. The conjoint, by contrast, pooled the cash-pay
+panel WITH simulated payer decision-makers (whose reservation prices are
+anchored to the much higher commercial net-price benchmark), and — more
+importantly — it presented the product competitively alongside real
+incumbents at their real WAC ($1,059.87 Zepbound, $1,349.02 Wegovy). Coverage
+tier came out as the single most important attribute in the conjoint
+(37.9% of relative importance, ahead of price itself at 30.5%) — meaning a
+large share of what drives choice in this panel is "am I covered," a
+consideration Gabor-Granger and Van Westendorp cannot represent at all
+since they never ask about coverage.
+
+Worth noting explicitly: the standard textbook caveat about Gabor-Granger is
+that it *overstates* willingness to pay because of anchoring and no-refusal
+bias. Here it produced the *lowest* of the three prices. That's not a
+contradiction — it demonstrates that a method's bias direction is not an
+intrinsic property of the method; it's a property of the method applied to
+a specific population and price ladder. Applied to a self-pay-anchored
+population with no competitive frame, Gabor-Granger's "no-refusal" bias
+just inflates acceptance around whatever price range the population is
+already anchored to — it doesn't manufacture a high price out of nothing.
+
+**Which to weight most heavily, and why.** The conjoint, for setting WAC —
+because it is the only method that includes payer decision-makers (the
+actual gatekeepers of formulary access, who effectively govern most
+realized volume via coverage decisions) and the only method with a
+competitive frame of reference, which is how a real launch price actually
+gets evaluated by the market: against Zepbound and Wegovy's real prices,
+not in a vacuum. Discrete-choice conjoint is also simply the industry-
+standard method for this exact decision in real pricing research;
+Gabor-Granger and Van Westendorp are better suited to quick directional
+checks or category-level intuition than to setting a differentiated
+specialty product's launch list price.
+
+That does not make Gabor-Granger and Van Westendorp worthless outputs to
+throw away — they answered a different, real question: what should the
+*self-pay* price be? The Van Westendorp acceptable range ($244-395) and the
+self-pay price this project actually set by an entirely separate method (a
+35% ratio to WAC, by analogy to the real Zepbound/Wegovy self-pay-to-WAC
+ratios, landing at $367) fall in the same neighborhood — a convergent
+validation across two unrelated methods and data sources, which is a real
+point of confidence even though neither number informed the other.
+
+## What this model does not do
+
+Specific and unsparing, per the project's own ground rules:
+
+- **No fielded research or real claims data anywhere.** Every respondent,
+  patient, and choice in this pipeline is synthetic, generated from cited
+  real-world anchors, never from real individual-level data.
+- **The conjoint uses random full-profile choice tasks**, not a
+  D-efficient designed experiment (what real commercial conjoint software
+  like Sawtooth would produce) — less statistically efficient, though the
+  true-vs-estimated recovery check shows it still worked well here.
+- **The hypothetical product's own efficacy, tolerability, and price are
+  assumptions by definition** — there is no trial for a product that
+  doesn't exist. Every such assumption is flagged in `parameters.py` and
+  swept in Part 4's sensitivity analysis where it matters most.
+- **Part 2's 20,000-person cohort is a synthetic sample for tracing
+  state-transition mechanics, not a market-size forecast.** No claim in
+  this project should be read as "N patients nationally will use this
+  drug" — only as relative rates, timing, and channel mix.
+- **The Medicaid state-coverage share (13/50) uses a simple state-count
+  proxy for population-weighted access, which is probably an
+  OVERESTIMATE** — California, one of the largest state Medicaid
+  populations, is among the states that dropped GLP-1 obesity coverage in
+  2025, and no population-weighted figure was available to correct for this.
+- **No dynamic new-eligibility entrants** — the simulated cohort is fixed
+  at model start; nobody newly develops obesity or a qualifying comorbidity
+  during the 36-month window.
+- **PA and appeal decision delays are discretized to whole months** on a
+  monthly simulation grid, understating the real week-scale variation in
+  turnaround time.
+- **Comorbidity prevalence (T2D, cardiovascular, sleep apnea) is sourced
+  from a single tertiary-care hospital case series**, not a nationally
+  representative sample, and is likely biased upward by referral/selection
+  effects even after being shaded down.
+- **The discontinuation hazard's overall MAGNITUDE was calibrated** to land
+  inside a sourced real-world range (30-65% at 12 months) — it was not
+  independently derived from a validated hazard model. Part 4 turns this
+  into a modeled uncertainty range rather than a hidden point estimate, but
+  even that range only targets one aggregate statistic (12-month cumulative
+  rate); the underlying hazard *shape* could still be wrong even where the
+  aggregate magnitude is right.
+- **"Competitor price response" is a simple uptake-ceiling scalar proxy,
+  not a competitive game-theoretic model.** This project does not simulate
+  how Lilly or Novo Nordisk would actually react to this product's launch
+  (price cuts, marketing spend, new indications, new formulations).
+- **AMP is confidential by law for every real drug** — there is no way to
+  source an actual AMP for this or any hypothetical product; the
+  AMP-to-WAC ratio and Best Price discount are necessarily analyst
+  assumptions, tested in sensitivity.
+- **340B volume is modeled as carved from commercial-covered volume only**
+  (to avoid the real Medicaid duplicate-discount conflict), a simplification
+  of a more complex real-world allocation across covered-entity types.
+- **Copay assistance is modeled as a flat blended monthly rate**, not a
+  full within-year deductible/OOP-phase simulation of how accumulator and
+  maximizer plan designs actually change a patient's cost-sharing month to
+  month.
+- **The IRA Part D redesign uses full 2029/2031 phase-in discount rates
+  throughout**, not the actual year-by-year phase-in schedule.
+- **Medicare drug price negotiation is out of scope** — this product would
+  not be negotiation-eligible until year 9 post-approval, outside this
+  model's 3-year horizon, so no negotiated price is simulated (the
+  eligibility year is computed and reported, not the price effect).
+- **Part 4's Monte Carlo varies six named drivers and holds every other
+  parameter fixed at its point estimate** — real total uncertainty is
+  larger than the reported P10-P90 band, which only reflects uncertainty in
+  the six modeled drivers.
+
+## Sources
+
+Every source below is cited inline, next to the specific parameter it
+supports, in `parameters.py`. Access date is 2026-07-29 for all sources
+unless noted.
+
+**Real-world price anchors**
+- Fierce Pharma, "With FDA approval, Eli Lilly's weight loss drug Zepbound arrives to challenge Novo Nordisk" — https://www.fiercepharma.com/pharma/fda-approval-eli-lillys-weight-loss-drug-zepbound-has-arrived
+- Novo Nordisk / PR Newswire, "Novo Nordisk announces significant reduction in US list price for Wegovy, Ozempic, and Rybelsus" — https://www.prnewswire.com/news-releases/novo-nordisk-announces-significant-reduction-in-us-list-price-for-wegovy-ozempic-and-rybelsus-semaglutide-medicines-building-on-continued-efforts-to-expand-access-302695705.html
+- Han et al., "Affordable access to GLP-1 obesity medications: strategies to guide market action and policy solutions in the US," J Comp Eff Res (2025), citing SSR Health data as of March 2025 — https://pmc.ncbi.nlm.nih.gov/articles/PMC12403326/
+- Eli Lilly, official Zepbound pricing page — https://pricinginfo.lilly.com/zepbound
+- Novo Nordisk / PR Newswire, "Novo Nordisk launches introductory self-pay offer for Wegovy and Ozempic for $199 per month" — https://www.prnewswire.com/news-releases/novo-nordisk-launches-introductory-self-pay-offer-for-wegovy-and-ozempic-for-199-per-month-302617100.html
+
+**Clinical efficacy and tolerability**
+- American College of Cardiology Journal Scan, "SURMOUNT-5: Greater Loss of Weight, Waist Circumference With Tirzepatide Than Semaglutide" — https://www.acc.org/Latest-in-Cardiology/Journal-Scans/2025/07/10/09/09/SURMOUNT-5
+- Network meta-analysis of GI adverse events in GLP-1 receptor agonists, PMC12532569 — https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12532569/
+- FDA-approved prescribing information, ZEPBOUND (tirzepatide) injection — https://pi.lilly.com/us/zepbound-uspi.pdf
+
+**Payer coverage and population data**
+- Peterson-KFF Health System Tracker, "Perspectives from employers on the costs and issues associated with covering GLP-1 agonists for weight loss" — https://www.healthsystemtracker.org/brief/perspectives-from-employers-on-the-costs-and-issues-associated-with-covering-glp-1-agonists-for-weight-loss/
+- CDC/NCHS Data Brief No. 508, "Obesity and Severe Obesity Prevalence in Adults: United States, August 2021-August 2023" — https://www.cdc.gov/nchs/products/databriefs/db508.htm
+- "Burden of Obesity in Adults at a Tertiary Care Hospital," PMC12186711 — https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12186711/
+- "Obesity, obstructive sleep apnea and type 2 diabetes mellitus: Epidemiology and pathophysiologic insights," PMC6112821 — https://pmc.ncbi.nlm.nih.gov/articles/PMC6112821/
+- KFF, "Employer-Sponsored Health Insurance 101" — https://www.kff.org/health-costs/health-policy-101-employer-sponsored-health-insurance/
+- KFF, "Key Facts about the Uninsured Population" — https://www.kff.org/uninsured/key-facts-about-the-uninsured-population/
+
+**Medicare / Medicaid coverage policy**
+- KFF, "Medicaid Coverage of and Spending on GLP-1s" — https://www.kff.org/medicaid/medicaid-coverage-of-and-spending-on-glp-1s/
+- HHS ASPE, "Medicare Coverage of Anti-Obesity Medications" — https://aspe.hhs.gov/sites/default/files/documents/127bd5b3347b34be31ac5c6b5ed30e6a/medicare-coverage-anti-obesity-meds.pdf
+- Novo Nordisk / PR Newswire, "Wegovy receives FDA approval for cardiovascular risk reduction in adults with known heart disease and overweight or obesity" — https://www.prnewswire.com/news-releases/wegovy-receives-fda-approval-for-cardiovascular-risk-reduction-in-adults-with-known-heart-disease-and-overweight-or-obesity-302084454.html
+
+**Prior authorization**
+- IntuitionLabs, "GLP-1 Market Access: PBM Prior Auth & First-Fill Metrics" — https://intuitionlabs.ai/articles/glp-1-pbm-market-access-prior-authorization-benchmarks
+- KFF, "Medicare Advantage Insurers Made Nearly 53 Million Prior Authorization Determinations in 2024" — https://www.kff.org/medicare/medicare-advantage-insurers-made-nearly-53-million-prior-authorization-determinations-in-2024/
+- "The association between cost sharing, prior authorization, and specialty drug utilization: A systematic review," Journal of Managed Care & Specialty Pharmacy — https://www.jmcp.org/doi/10.18553/jmcp.2023.29.5.449
+
+**Persistence / discontinuation**
+- Medscape, "Real-World Study Finds Over 50% Stop GLP-1s Within 1 Year" — https://www.medscape.com/viewarticle/real-world-study-finds-over-50-stop-glp-1s-within-1-year-2025a1000obm
+
+**Gross-to-net and statutory (regulatory primary sources)**
+- eCFR, 42 CFR 447.509, Medicaid drug rebates (URA / offset calculation) — https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-447/subpart-I/section-447.509
+- eCFR, 42 CFR 447.505, Determination of Best Price — https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-447/subpart-I/section-447.505
+- eCFR, 42 CFR 447.504, Determination of Average Manufacturer Price — https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-447/subpart-I/section-447.504
+- eCFR, 42 CFR Part 10 Subpart B, 340B Ceiling Price — https://www.ecfr.gov/current/title-42/chapter-I/subchapter-A/part-10/subpart-B
+- Statutory basis: 42 U.S.C. § 1396r-8(c) (Medicaid rebate); 42 U.S.C. § 256b (340B)
+- HRSA, "2025 340B Covered Entity Purchases" — https://www.hrsa.gov/opa/updates/2025-340b-covered-entity-purchases
+- HHS-OIG, Special Advisory Bulletin, "Pharmaceutical Manufacturer Copayment Coupons" (September 2014) — https://oig.hhs.gov/documents/special-advisory-bulletins/878/SAB_Copayment_Coupons.pdf; statutory basis 42 U.S.C. § 1320a-7b(b) (Anti-Kickback Statute)
+- Drug Channels (Adam J. Fein), "Copay Accumulators and Maximizers in 2025: Popular, Profitable, and Problematic" — https://www.drugchannels.net/2026/02/copay-accumulators-and-maximizers-in.html
+- US Bureau of Labor Statistics, Consumer Price Index — https://www.bls.gov/cpi/
+- AARP Public Policy Institute, Rx Price Watch Report — https://www.aarp.org/press/releases/2026-02-12-rx-price-watch-report.html
+- KFF, "Changes to Medicare Part D in 2024 and 2025 Under the Inflation Reduction Act and How Enrollees Will Benefit" — https://www.kff.org/medicare/changes-to-medicare-part-d-in-2024-and-2025-under-the-inflation-reduction-act-and-how-enrollees-will-benefit/
+- CMS, "Final CY 2025 Part D Redesign Program Instructions Fact Sheet" — https://www.cms.gov/files/document/fact-sheet-final-cy-2025-part-d-redesign-program-instructions.pdf
+
+Parameters with no public source are marked `ASSUMPTION` directly in
+`parameters.py`, next to the value, with the reasoning documented inline —
+they are never disguised as sourced.

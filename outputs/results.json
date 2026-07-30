@@ -1,0 +1,258 @@
+{
+  "project": "Hypothetical next-generation GLP-1 obesity therapeutic \u2014 launch pricing case",
+  "generated_at_utc": "2026-07-30T03:55:36.623816+00:00",
+  "master_random_seed": 20260729,
+  "note": "Every field below is read back from outputs/part{1..4}_*.json, which are themselves written directly by src/wtp_research.py, src/access_model.py, src/gtn_waterfall.py, and src/monte_carlo.py. Nothing in this file or in RESULTS.md is hand-transcribed.",
+  "part1_wtp_research": {
+    "source_file": "outputs/part1_wtp_results.json",
+    "random_seed": 20260729,
+    "panel_sizes": {
+      "payer": 400,
+      "cash_pay": 600
+    },
+    "gabor_granger_revenue_max_price": 299.0,
+    "van_westendorp": {
+      "pmc": 244.24040066777962,
+      "opp": 290.9015025041736,
+      "ipp": 327.07289927657206,
+      "pme": 395.07512520868113,
+      "acceptable_range": [
+        244.24040066777962,
+        395.07512520868113
+      ]
+    },
+    "conjoint": {
+      "revenue_max_price": 1049.0,
+      "attribute_importance_pct": {
+        "price": 30.5,
+        "efficacy": 14.5,
+        "dosing_route": 5.4,
+        "tolerability": 11.7,
+        "coverage_tier": 37.9
+      },
+      "wtp_per_percentage_point_efficacy_usd": {
+        "payer": 44.02544388240452,
+        "cash_pay": 21.04653321528495
+      }
+    },
+    "selected_launch_price_monthly": 1049.0,
+    "selected_launch_price_rationale": "Conjoint revenue-max price selected over Gabor-Granger and Van Westendorp because it is the only Part 1 method that includes payer decision-makers and frames the choice competitively against real incumbent WAC, rather than testing the cash-pay channel in isolation."
+  },
+  "part2_access_model": {
+    "source_file": "outputs/part2_access_results.json",
+    "random_seed": 20260730,
+    "n_eligible_cohort": 20000,
+    "pa_funnel": {
+      "pa_submitted": 4413,
+      "ever_reached_therapy": 6709,
+      "ever_abandoned": 11746,
+      "final_state_distribution": {
+        "not_yet_prescribed": 1509,
+        "pa_pending": 35,
+        "appealing": 1,
+        "abandoned": 11746,
+        "on_therapy": 3007,
+        "discontinued": 3702
+      }
+    },
+    "cumulative_discontinuation_by_horizon": {
+      "month_12": {
+        "n_eligible_for_this_horizon": 5543,
+        "cumulative_discontinuation_rate": 0.4562511275482591
+      },
+      "month_24": {
+        "n_eligible_for_this_horizon": 2020,
+        "cumulative_discontinuation_rate": 0.6534653465346535
+      },
+      "month_36": {
+        "n_eligible_for_this_horizon": 0,
+        "cumulative_discontinuation_rate": null
+      }
+    },
+    "peak_discontinuation_tenure_month": 2,
+    "titration_window_months": 5
+  },
+  "part3_gtn_waterfall": {
+    "source_file": "outputs/part3_gtn_results.json",
+    "launch_wac_monthly": 1049.0,
+    "launch_cash_pay_monthly": 367.15,
+    "ira_scenario_applied": true,
+    "overall_net_to_gross_ratio_36mo": 0.7468352918884255,
+    "overall_gross_sales_36mo": 51643572.989125006,
+    "overall_net_revenue_36mo": 38569242.90749438,
+    "insurance_channel_only_net_price_per_patient_month": 662.8720769638013,
+    "ssr_health_commercial_net_price_benchmark_monthly": 708.33,
+    "yearly_waterfall": [
+      {
+        "year": 1,
+        "gross_sales": 3876999.0999999996,
+        "distribution_fee": 77539.98199999999,
+        "commercial_rebate": 414564.8,
+        "copay_assistance": 77740.00000000001,
+        "medicaid_rebate": 101459.28,
+        "discount_340b": 71898.45999999999,
+        "medicare_part_d_discount": 50404.45000000001,
+        "medicare_inflation_rebate": 0.0,
+        "returns_chargebacks_other": 77539.98199999999,
+        "net_revenue": 3005852.1459999997,
+        "total_units": 7085,
+        "net_to_gross_ratio": 0.7753038028819764,
+        "net_price_per_patient_month": 424.25577219477765
+      },
+      {
+        "year": 2,
+        "gross_sales": 21772747.6575,
+        "distribution_fee": 435454.95315,
+        "commercial_rebate": 2580785.466,
+        "copay_assistance": 460908.50000000006,
+        "medicaid_rebate": 656123.2661903062,
+        "discount_340b": 456198.99791852414,
+        "medicare_part_d_discount": 305426.57775000005,
+        "medicare_inflation_rebate": 17965.59676853563,
+        "returns_chargebacks_other": 435454.95315,
+        "net_revenue": 16424429.346572634,
+        "total_units": 35953,
+        "net_to_gross_ratio": 0.7543572177907898,
+        "net_price_per_patient_month": 456.8305661995559
+      },
+      {
+        "year": 3,
+        "gross_sales": 25993826.231625002,
+        "distribution_fee": 519876.5246325,
+        "commercial_rebate": 3271917.80475,
+        "copay_assistance": 556513.7500000001,
+        "medicaid_rebate": 922128.0336966797,
+        "discount_340b": 608584.6864016061,
+        "medicare_part_d_discount": 383797.7742375001,
+        "medicare_inflation_rebate": 72169.71835246927,
+        "returns_chargebacks_other": 519876.5246325,
+        "net_revenue": 19138961.414921746,
+        "total_units": 39292,
+        "net_to_gross_ratio": 0.7362887342701635,
+        "net_price_per_patient_month": 487.095627988439
+      }
+    ],
+    "ira_negotiation_eligible_year_post_approval": 9,
+    "ira_negotiation_within_model_horizon": false
+  },
+  "part4_monte_carlo": {
+    "source_file": "outputs/part4_montecarlo_results.json",
+    "n_iterations": 2500,
+    "random_seed": 20260731,
+    "net_revenue_distribution_36mo": {
+      "mean": 36924883.25786257,
+      "std": 3887175.352796716,
+      "p10": 32029486.17648899,
+      "p50_median": 36822765.36327724,
+      "p90": 41931890.8793021
+    },
+    "base_case_net_revenue_36mo": 38569242.90749438,
+    "probability_below_base_case": 0.6664,
+    "tornado_ranking": [
+      {
+        "driver": "discontinuation_hazard_scale",
+        "label": "Discontinuation hazard (overall scale)",
+        "standardized_coef": -0.7925252209878914,
+        "variance_share_pct": 64.6522110573983,
+        "p10": 0.7845389294473852,
+        "p90": 1.3142342383724028,
+        "net_revenue_swing_p10_p90": 8305262.713947474
+      },
+      {
+        "driver": "competitor_response_scale",
+        "label": "Competitor price response (uptake scale)",
+        "standardized_coef": 0.4908883621285829,
+        "variance_share_pct": 24.80405412328077,
+        "p10": 0.8353866414356621,
+        "p90": 1.1659493409795996,
+        "net_revenue_swing_p10_p90": 5137082.155509211
+      },
+      {
+        "driver": "pa_approval_rate",
+        "label": "PA first-submission approval rate",
+        "standardized_coef": 0.25590404828094826,
+        "variance_share_pct": 6.740801070295348,
+        "p10": 0.35508113092450955,
+        "p90": 0.44217498914213144,
+        "net_revenue_swing_p10_p90": 2695357.290107639
+      },
+      {
+        "driver": "commercial_rebate_pct",
+        "label": "Commercial rebate depth",
+        "standardized_coef": -0.17512616498994069,
+        "variance_share_pct": 3.1568887169145756,
+        "p10": 0.32760339068764366,
+        "p90": 0.4494515790596005,
+        "net_revenue_swing_p10_p90": 1844302.1010085365
+      },
+      {
+        "driver": "medicaid_coverage_share",
+        "label": "Medicaid coverage share (channel mix)",
+        "standardized_coef": 0.0790679374194156,
+        "variance_share_pct": 0.6435140270465746,
+        "p10": 0.21358536980287507,
+        "p90": 0.2911633409707471,
+        "net_revenue_swing_p10_p90": 828691.4654178558
+      },
+      {
+        "driver": "share_340b",
+        "label": "340B share of volume",
+        "standardized_coef": -0.004958700840324376,
+        "variance_share_pct": 0.0025310050644169616,
+        "p10": 0.07445906218718558,
+        "p90": 0.0856389560720218,
+        "net_revenue_swing_p10_p90": 52257.46229292399
+      }
+    ],
+    "tornado_r_squared": 0.9723592831842724,
+    "scenario_comparison": [
+      {
+        "scenario": "base",
+        "net_revenue_36mo": 38569242.90749438,
+        "gross_sales_36mo": 51643572.989125006,
+        "patients_ever_on_therapy": 6709,
+        "patients_on_therapy_month36": 3007,
+        "insured_net_price_per_patient_month": 662.8720769638013
+      },
+      {
+        "scenario": "aggressive_access",
+        "net_revenue_36mo": 44433565.50898587,
+        "gross_sales_36mo": 70332998.22475,
+        "patients_ever_on_therapy": 7720,
+        "patients_on_therapy_month36": 3557,
+        "insured_net_price_per_patient_month": 564.4951058076937
+      },
+      {
+        "scenario": "premium_narrow",
+        "net_revenue_36mo": 33155458.828718796,
+        "gross_sales_36mo": 39189746.252000004,
+        "patients_ever_on_therapy": 6063,
+        "patients_on_therapy_month36": 2658,
+        "insured_net_price_per_patient_month": 760.2975376685898
+      },
+      {
+        "scenario": "cash_pay_forward",
+        "net_revenue_36mo": 40700104.32627037,
+        "gross_sales_36mo": 53863220.30035,
+        "patients_ever_on_therapy": 10209,
+        "patients_on_therapy_month36": 4468,
+        "insured_net_price_per_patient_month": 662.8720769638013
+      }
+    ]
+  },
+  "cross_part_synthesis": {
+    "description": "The price-you-set-vs-price-you-realize chain, each figure traceable to its source part.",
+    "wac_list_price_monthly": 1049.0,
+    "insurance_channel_net_price_monthly": 662.8720769638013,
+    "blended_net_price_monthly_month36": 492.963861779077,
+    "net_revenue_36mo_point_estimate": 38569242.90749438,
+    "net_revenue_36mo_monte_carlo_p10_p50_p90": [
+      32029486.17648899,
+      36822765.36327724,
+      41931890.8793021
+    ],
+    "point_estimate_probability_of_being_beaten": 0.6664,
+    "top_variance_driver": "Discontinuation hazard (overall scale)",
+    "top_variance_driver_share_pct": 64.6522110573983
+  }
+}

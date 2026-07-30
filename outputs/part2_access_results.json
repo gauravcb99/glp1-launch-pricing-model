@@ -1,0 +1,1165 @@
+{
+  "random_seed": 20260730,
+  "n_eligible_cohort": 20000,
+  "n_months": 36,
+  "monthly_state_counts": [
+    {
+      "not_yet_prescribed": 19948,
+      "pa_pending": 15,
+      "appealing": 0,
+      "abandoned": 26,
+      "on_therapy": 11,
+      "discontinued": 0,
+      "month": 1
+    },
+    {
+      "not_yet_prescribed": 19888,
+      "pa_pending": 11,
+      "appealing": 0,
+      "abandoned": 63,
+      "on_therapy": 38,
+      "discontinued": 0,
+      "month": 2
+    },
+    {
+      "not_yet_prescribed": 19768,
+      "pa_pending": 36,
+      "appealing": 0,
+      "abandoned": 127,
+      "on_therapy": 68,
+      "discontinued": 1,
+      "month": 3
+    },
+    {
+      "not_yet_prescribed": 19591,
+      "pa_pending": 40,
+      "appealing": 2,
+      "abandoned": 234,
+      "on_therapy": 131,
+      "discontinued": 2,
+      "month": 4
+    },
+    {
+      "not_yet_prescribed": 19349,
+      "pa_pending": 61,
+      "appealing": 3,
+      "abandoned": 380,
+      "on_therapy": 202,
+      "discontinued": 5,
+      "month": 5
+    },
+    {
+      "not_yet_prescribed": 19014,
+      "pa_pending": 81,
+      "appealing": 1,
+      "abandoned": 583,
+      "on_therapy": 307,
+      "discontinued": 14,
+      "month": 6
+    },
+    {
+      "not_yet_prescribed": 18552,
+      "pa_pending": 103,
+      "appealing": 4,
+      "abandoned": 853,
+      "on_therapy": 455,
+      "discontinued": 33,
+      "month": 7
+    },
+    {
+      "not_yet_prescribed": 17878,
+      "pa_pending": 162,
+      "appealing": 3,
+      "abandoned": 1255,
+      "on_therapy": 649,
+      "discontinued": 53,
+      "month": 8
+    },
+    {
+      "not_yet_prescribed": 17093,
+      "pa_pending": 211,
+      "appealing": 13,
+      "abandoned": 1719,
+      "on_therapy": 876,
+      "discontinued": 88,
+      "month": 9
+    },
+    {
+      "not_yet_prescribed": 16123,
+      "pa_pending": 210,
+      "appealing": 17,
+      "abandoned": 2352,
+      "on_therapy": 1155,
+      "discontinued": 143,
+      "month": 10
+    },
+    {
+      "not_yet_prescribed": 15068,
+      "pa_pending": 228,
+      "appealing": 11,
+      "abandoned": 3012,
+      "on_therapy": 1477,
+      "discontinued": 204,
+      "month": 11
+    },
+    {
+      "not_yet_prescribed": 14033,
+      "pa_pending": 265,
+      "appealing": 13,
+      "abandoned": 3669,
+      "on_therapy": 1716,
+      "discontinued": 304,
+      "month": 12
+    },
+    {
+      "not_yet_prescribed": 12984,
+      "pa_pending": 237,
+      "appealing": 32,
+      "abandoned": 4355,
+      "on_therapy": 1978,
+      "discontinued": 414,
+      "month": 13
+    },
+    {
+      "not_yet_prescribed": 11901,
+      "pa_pending": 254,
+      "appealing": 18,
+      "abandoned": 5025,
+      "on_therapy": 2276,
+      "discontinued": 526,
+      "month": 14
+    },
+    {
+      "not_yet_prescribed": 10873,
+      "pa_pending": 249,
+      "appealing": 23,
+      "abandoned": 5670,
+      "on_therapy": 2536,
+      "discontinued": 649,
+      "month": 15
+    },
+    {
+      "not_yet_prescribed": 9881,
+      "pa_pending": 233,
+      "appealing": 16,
+      "abandoned": 6305,
+      "on_therapy": 2789,
+      "discontinued": 776,
+      "month": 16
+    },
+    {
+      "not_yet_prescribed": 9019,
+      "pa_pending": 200,
+      "appealing": 17,
+      "abandoned": 6859,
+      "on_therapy": 2975,
+      "discontinued": 930,
+      "month": 17
+    },
+    {
+      "not_yet_prescribed": 8248,
+      "pa_pending": 187,
+      "appealing": 15,
+      "abandoned": 7375,
+      "on_therapy": 3090,
+      "discontinued": 1085,
+      "month": 18
+    },
+    {
+      "not_yet_prescribed": 7561,
+      "pa_pending": 162,
+      "appealing": 7,
+      "abandoned": 7821,
+      "on_therapy": 3206,
+      "discontinued": 1243,
+      "month": 19
+    },
+    {
+      "not_yet_prescribed": 6868,
+      "pa_pending": 173,
+      "appealing": 12,
+      "abandoned": 8249,
+      "on_therapy": 3299,
+      "discontinued": 1399,
+      "month": 20
+    },
+    {
+      "not_yet_prescribed": 6209,
+      "pa_pending": 152,
+      "appealing": 14,
+      "abandoned": 8693,
+      "on_therapy": 3370,
+      "discontinued": 1562,
+      "month": 21
+    },
+    {
+      "not_yet_prescribed": 5631,
+      "pa_pending": 156,
+      "appealing": 10,
+      "abandoned": 9034,
+      "on_therapy": 3447,
+      "discontinued": 1722,
+      "month": 22
+    },
+    {
+      "not_yet_prescribed": 5112,
+      "pa_pending": 114,
+      "appealing": 10,
+      "abandoned": 9392,
+      "on_therapy": 3493,
+      "discontinued": 1879,
+      "month": 23
+    },
+    {
+      "not_yet_prescribed": 4665,
+      "pa_pending": 113,
+      "appealing": 5,
+      "abandoned": 9674,
+      "on_therapy": 3494,
+      "discontinued": 2049,
+      "month": 24
+    },
+    {
+      "not_yet_prescribed": 4243,
+      "pa_pending": 87,
+      "appealing": 8,
+      "abandoned": 9967,
+      "on_therapy": 3472,
+      "discontinued": 2223,
+      "month": 25
+    },
+    {
+      "not_yet_prescribed": 3862,
+      "pa_pending": 97,
+      "appealing": 7,
+      "abandoned": 10218,
+      "on_therapy": 3450,
+      "discontinued": 2366,
+      "month": 26
+    },
+    {
+      "not_yet_prescribed": 3508,
+      "pa_pending": 69,
+      "appealing": 7,
+      "abandoned": 10461,
+      "on_therapy": 3423,
+      "discontinued": 2532,
+      "month": 27
+    },
+    {
+      "not_yet_prescribed": 3187,
+      "pa_pending": 71,
+      "appealing": 4,
+      "abandoned": 10670,
+      "on_therapy": 3396,
+      "discontinued": 2672,
+      "month": 28
+    },
+    {
+      "not_yet_prescribed": 2919,
+      "pa_pending": 76,
+      "appealing": 1,
+      "abandoned": 10825,
+      "on_therapy": 3371,
+      "discontinued": 2808,
+      "month": 29
+    },
+    {
+      "not_yet_prescribed": 2657,
+      "pa_pending": 69,
+      "appealing": 6,
+      "abandoned": 11013,
+      "on_therapy": 3301,
+      "discontinued": 2954,
+      "month": 30
+    },
+    {
+      "not_yet_prescribed": 2429,
+      "pa_pending": 51,
+      "appealing": 2,
+      "abandoned": 11161,
+      "on_therapy": 3266,
+      "discontinued": 3091,
+      "month": 31
+    },
+    {
+      "not_yet_prescribed": 2202,
+      "pa_pending": 67,
+      "appealing": 1,
+      "abandoned": 11295,
+      "on_therapy": 3220,
+      "discontinued": 3215,
+      "month": 32
+    },
+    {
+      "not_yet_prescribed": 1998,
+      "pa_pending": 50,
+      "appealing": 5,
+      "abandoned": 11425,
+      "on_therapy": 3184,
+      "discontinued": 3338,
+      "month": 33
+    },
+    {
+      "not_yet_prescribed": 1823,
+      "pa_pending": 46,
+      "appealing": 2,
+      "abandoned": 11533,
+      "on_therapy": 3133,
+      "discontinued": 3463,
+      "month": 34
+    },
+    {
+      "not_yet_prescribed": 1662,
+      "pa_pending": 42,
+      "appealing": 4,
+      "abandoned": 11636,
+      "on_therapy": 3069,
+      "discontinued": 3587,
+      "month": 35
+    },
+    {
+      "not_yet_prescribed": 1509,
+      "pa_pending": 35,
+      "appealing": 1,
+      "abandoned": 11746,
+      "on_therapy": 3007,
+      "discontinued": 3702,
+      "month": 36
+    }
+  ],
+  "monthly_on_therapy_channel_mix": [
+    {
+      "month": 1,
+      "n_on_therapy": 11,
+      "cash_pay": 1.0
+    },
+    {
+      "month": 2,
+      "n_on_therapy": 38,
+      "cash_pay": 0.8421052631578947,
+      "covered": 0.15789473684210525
+    },
+    {
+      "month": 3,
+      "n_on_therapy": 68,
+      "cash_pay": 0.8235294117647058,
+      "covered": 0.17647058823529413
+    },
+    {
+      "month": 4,
+      "n_on_therapy": 131,
+      "cash_pay": 0.7786259541984732,
+      "covered": 0.22137404580152673
+    },
+    {
+      "month": 5,
+      "n_on_therapy": 202,
+      "cash_pay": 0.7623762376237624,
+      "covered": 0.2376237623762376
+    },
+    {
+      "month": 6,
+      "n_on_therapy": 307,
+      "cash_pay": 0.742671009771987,
+      "covered": 0.25732899022801303
+    },
+    {
+      "month": 7,
+      "n_on_therapy": 455,
+      "cash_pay": 0.7384615384615385,
+      "covered": 0.26153846153846155
+    },
+    {
+      "month": 8,
+      "n_on_therapy": 649,
+      "cash_pay": 0.7534668721109399,
+      "covered": 0.2465331278890601
+    },
+    {
+      "month": 9,
+      "n_on_therapy": 876,
+      "cash_pay": 0.75,
+      "covered": 0.25
+    },
+    {
+      "month": 10,
+      "n_on_therapy": 1155,
+      "cash_pay": 0.7255411255411255,
+      "covered": 0.27445887445887446
+    },
+    {
+      "month": 11,
+      "n_on_therapy": 1477,
+      "cash_pay": 0.7278266756939743,
+      "covered": 0.27217332430602575
+    },
+    {
+      "month": 12,
+      "n_on_therapy": 1716,
+      "cash_pay": 0.7202797202797203,
+      "covered": 0.27972027972027974
+    },
+    {
+      "month": 13,
+      "n_on_therapy": 1978,
+      "cash_pay": 0.7189079878665319,
+      "covered": 0.2810920121334681
+    },
+    {
+      "month": 14,
+      "n_on_therapy": 2276,
+      "cash_pay": 0.7126537785588752,
+      "covered": 0.28734622144112476
+    },
+    {
+      "month": 15,
+      "n_on_therapy": 2536,
+      "cash_pay": 0.7121451104100947,
+      "covered": 0.28785488958990535
+    },
+    {
+      "month": 16,
+      "n_on_therapy": 2789,
+      "cash_pay": 0.7034779490856938,
+      "covered": 0.2965220509143062
+    },
+    {
+      "month": 17,
+      "n_on_therapy": 2975,
+      "cash_pay": 0.692436974789916,
+      "covered": 0.30756302521008405
+    },
+    {
+      "month": 18,
+      "n_on_therapy": 3090,
+      "cash_pay": 0.6902912621359223,
+      "covered": 0.30970873786407765
+    },
+    {
+      "month": 19,
+      "n_on_therapy": 3206,
+      "cash_pay": 0.6883967560823456,
+      "covered": 0.31160324391765437
+    },
+    {
+      "month": 20,
+      "n_on_therapy": 3299,
+      "cash_pay": 0.6908153986056381,
+      "covered": 0.30918460139436194
+    },
+    {
+      "month": 21,
+      "n_on_therapy": 3370,
+      "cash_pay": 0.6884272997032641,
+      "covered": 0.3115727002967359
+    },
+    {
+      "month": 22,
+      "n_on_therapy": 3447,
+      "cash_pay": 0.6832027850304613,
+      "covered": 0.3167972149695387
+    },
+    {
+      "month": 23,
+      "n_on_therapy": 3493,
+      "cash_pay": 0.6802175780131692,
+      "covered": 0.3197824219868308
+    },
+    {
+      "month": 24,
+      "n_on_therapy": 3494,
+      "cash_pay": 0.6751574127074985,
+      "covered": 0.32484258729250143
+    },
+    {
+      "month": 25,
+      "n_on_therapy": 3472,
+      "cash_pay": 0.6730990783410138,
+      "covered": 0.32690092165898615
+    },
+    {
+      "month": 26,
+      "n_on_therapy": 3450,
+      "cash_pay": 0.6672463768115942,
+      "covered": 0.3327536231884058
+    },
+    {
+      "month": 27,
+      "n_on_therapy": 3423,
+      "cash_pay": 0.6654981010809232,
+      "covered": 0.33450189891907683
+    },
+    {
+      "month": 28,
+      "n_on_therapy": 3396,
+      "cash_pay": 0.6654888103651354,
+      "covered": 0.33451118963486454
+    },
+    {
+      "month": 29,
+      "n_on_therapy": 3371,
+      "cash_pay": 0.6633046573716997,
+      "covered": 0.3366953426283002
+    },
+    {
+      "month": 30,
+      "n_on_therapy": 3301,
+      "cash_pay": 0.6607088760981521,
+      "covered": 0.3392911239018479
+    },
+    {
+      "month": 31,
+      "n_on_therapy": 3266,
+      "cash_pay": 0.6567666870789957,
+      "covered": 0.3432333129210043
+    },
+    {
+      "month": 32,
+      "n_on_therapy": 3220,
+      "cash_pay": 0.6546583850931676,
+      "covered": 0.3453416149068323
+    },
+    {
+      "month": 33,
+      "n_on_therapy": 3184,
+      "cash_pay": 0.6510678391959799,
+      "covered": 0.3489321608040201
+    },
+    {
+      "month": 34,
+      "n_on_therapy": 3133,
+      "cash_pay": 0.6492180019150974,
+      "covered": 0.3507819980849026
+    },
+    {
+      "month": 35,
+      "n_on_therapy": 3069,
+      "cash_pay": 0.6448354512870642,
+      "covered": 0.3551645487129358
+    },
+    {
+      "month": 36,
+      "n_on_therapy": 3007,
+      "cash_pay": 0.6444961755902894,
+      "covered": 0.3555038244097107
+    }
+  ],
+  "monthly_on_therapy_payer_mix": [
+    {
+      "month": 1,
+      "n_on_therapy": 11,
+      "commercial": 0.36363636363636365,
+      "uninsured": 0.36363636363636365,
+      "medicaid": 0.18181818181818182,
+      "medicare": 0.09090909090909091
+    },
+    {
+      "month": 2,
+      "n_on_therapy": 38,
+      "commercial": 0.5526315789473685,
+      "medicaid": 0.15789473684210525,
+      "uninsured": 0.15789473684210525,
+      "medicare": 0.13157894736842105
+    },
+    {
+      "month": 3,
+      "n_on_therapy": 68,
+      "commercial": 0.5294117647058824,
+      "medicaid": 0.16176470588235295,
+      "medicare": 0.16176470588235295,
+      "uninsured": 0.14705882352941177
+    },
+    {
+      "month": 4,
+      "n_on_therapy": 131,
+      "commercial": 0.549618320610687,
+      "medicaid": 0.16793893129770993,
+      "medicare": 0.16030534351145037,
+      "uninsured": 0.12213740458015267
+    },
+    {
+      "month": 5,
+      "n_on_therapy": 202,
+      "commercial": 0.5346534653465347,
+      "medicaid": 0.19801980198019803,
+      "medicare": 0.14356435643564355,
+      "uninsured": 0.12376237623762376
+    },
+    {
+      "month": 6,
+      "n_on_therapy": 307,
+      "commercial": 0.5537459283387622,
+      "medicaid": 0.19218241042345277,
+      "medicare": 0.13029315960912052,
+      "uninsured": 0.1237785016286645
+    },
+    {
+      "month": 7,
+      "n_on_therapy": 455,
+      "commercial": 0.5560439560439561,
+      "medicaid": 0.1934065934065934,
+      "medicare": 0.14065934065934066,
+      "uninsured": 0.10989010989010989
+    },
+    {
+      "month": 8,
+      "n_on_therapy": 649,
+      "commercial": 0.5824345146379045,
+      "medicaid": 0.18335901386748846,
+      "medicare": 0.14329738058551617,
+      "uninsured": 0.09090909090909091
+    },
+    {
+      "month": 9,
+      "n_on_therapy": 876,
+      "commercial": 0.5776255707762558,
+      "medicaid": 0.1860730593607306,
+      "medicare": 0.13812785388127855,
+      "uninsured": 0.09817351598173515
+    },
+    {
+      "month": 10,
+      "n_on_therapy": 1155,
+      "commercial": 0.5835497835497836,
+      "medicaid": 0.18701298701298702,
+      "medicare": 0.13766233766233765,
+      "uninsured": 0.09177489177489177
+    },
+    {
+      "month": 11,
+      "n_on_therapy": 1477,
+      "commercial": 0.5815842924847664,
+      "medicaid": 0.18686526743398782,
+      "medicare": 0.13947190250507785,
+      "uninsured": 0.09207853757616791
+    },
+    {
+      "month": 12,
+      "n_on_therapy": 1716,
+      "commercial": 0.5769230769230769,
+      "medicaid": 0.1893939393939394,
+      "medicare": 0.14685314685314685,
+      "uninsured": 0.08682983682983683
+    },
+    {
+      "month": 13,
+      "n_on_therapy": 1978,
+      "commercial": 0.5728008088978767,
+      "medicaid": 0.19059656218402427,
+      "medicare": 0.14914054600606674,
+      "uninsured": 0.08746208291203236
+    },
+    {
+      "month": 14,
+      "n_on_therapy": 2276,
+      "commercial": 0.5716168717047452,
+      "medicaid": 0.1977152899824253,
+      "medicare": 0.14674868189806678,
+      "uninsured": 0.08391915641476275
+    },
+    {
+      "month": 15,
+      "n_on_therapy": 2536,
+      "commercial": 0.5670347003154574,
+      "medicaid": 0.19834384858044163,
+      "medicare": 0.14865930599369084,
+      "uninsured": 0.0859621451104101
+    },
+    {
+      "month": 16,
+      "n_on_therapy": 2789,
+      "commercial": 0.5751165292219433,
+      "medicaid": 0.1979204015776264,
+      "medicare": 0.14377913230548584,
+      "uninsured": 0.08318393689494442
+    },
+    {
+      "month": 17,
+      "n_on_therapy": 2975,
+      "commercial": 0.5858823529411765,
+      "medicaid": 0.1919327731092437,
+      "medicare": 0.14050420168067226,
+      "uninsured": 0.08168067226890756
+    },
+    {
+      "month": 18,
+      "n_on_therapy": 3090,
+      "commercial": 0.5815533980582525,
+      "medicaid": 0.1919093851132686,
+      "medicare": 0.14110032362459546,
+      "uninsured": 0.0854368932038835
+    },
+    {
+      "month": 19,
+      "n_on_therapy": 3206,
+      "commercial": 0.578914535246413,
+      "medicaid": 0.19494697442295694,
+      "medicare": 0.14098565190268247,
+      "uninsured": 0.0851528384279476
+    },
+    {
+      "month": 20,
+      "n_on_therapy": 3299,
+      "commercial": 0.5807820551682328,
+      "medicaid": 0.19733252500757806,
+      "medicare": 0.1397393149439224,
+      "uninsured": 0.08214610488026675
+    },
+    {
+      "month": 21,
+      "n_on_therapy": 3370,
+      "commercial": 0.5750741839762611,
+      "medicaid": 0.2032640949554896,
+      "medicare": 0.13857566765578636,
+      "uninsured": 0.0830860534124629
+    },
+    {
+      "month": 22,
+      "n_on_therapy": 3447,
+      "commercial": 0.577893820713664,
+      "medicaid": 0.20220481578183927,
+      "medicare": 0.13809109370467074,
+      "uninsured": 0.08181026979982593
+    },
+    {
+      "month": 23,
+      "n_on_therapy": 3493,
+      "commercial": 0.5760091611795018,
+      "medicaid": 0.20154594904093903,
+      "medicare": 0.13942170054394504,
+      "uninsured": 0.08302318923561408
+    },
+    {
+      "month": 24,
+      "n_on_therapy": 3494,
+      "commercial": 0.5789925586720092,
+      "medicaid": 0.2023468803663423,
+      "medicare": 0.13880938752146538,
+      "uninsured": 0.07985117344018317
+    },
+    {
+      "month": 25,
+      "n_on_therapy": 3472,
+      "commercial": 0.576036866359447,
+      "medicaid": 0.2024769585253456,
+      "medicare": 0.14055299539170507,
+      "uninsured": 0.08093317972350231
+    },
+    {
+      "month": 26,
+      "n_on_therapy": 3450,
+      "commercial": 0.577391304347826,
+      "medicaid": 0.20115942028985506,
+      "medicare": 0.14057971014492754,
+      "uninsured": 0.0808695652173913
+    },
+    {
+      "month": 27,
+      "n_on_therapy": 3423,
+      "commercial": 0.5784399649430324,
+      "medicaid": 0.19865614957639496,
+      "medicare": 0.14227286006427112,
+      "uninsured": 0.08063102541630149
+    },
+    {
+      "month": 28,
+      "n_on_therapy": 3396,
+      "commercial": 0.5753828032979976,
+      "medicaid": 0.20111896348645467,
+      "medicare": 0.1416372202591284,
+      "uninsured": 0.08186101295641932
+    },
+    {
+      "month": 29,
+      "n_on_therapy": 3371,
+      "commercial": 0.5763868288341738,
+      "medicaid": 0.2014239098190448,
+      "medicare": 0.14031444675170573,
+      "uninsured": 0.08187481459507565
+    },
+    {
+      "month": 30,
+      "n_on_therapy": 3301,
+      "commercial": 0.5777037261435929,
+      "medicaid": 0.19872765828536806,
+      "medicare": 0.14147228112693122,
+      "uninsured": 0.08209633444410784
+    },
+    {
+      "month": 31,
+      "n_on_therapy": 3266,
+      "commercial": 0.582363747703613,
+      "medicaid": 0.19687691365584814,
+      "medicare": 0.13870177587262705,
+      "uninsured": 0.08205756276791182
+    },
+    {
+      "month": 32,
+      "n_on_therapy": 3220,
+      "commercial": 0.5804347826086956,
+      "medicaid": 0.19906832298136645,
+      "medicare": 0.13819875776397517,
+      "uninsured": 0.08229813664596274
+    },
+    {
+      "month": 33,
+      "n_on_therapy": 3184,
+      "commercial": 0.5760050251256281,
+      "medicaid": 0.20006281407035176,
+      "medicare": 0.14133165829145727,
+      "uninsured": 0.08260050251256282
+    },
+    {
+      "month": 34,
+      "n_on_therapy": 3133,
+      "commercial": 0.5742100223428024,
+      "medicaid": 0.1988509415895308,
+      "medicare": 0.14203638684966485,
+      "uninsured": 0.08490264921800192
+    },
+    {
+      "month": 35,
+      "n_on_therapy": 3069,
+      "commercial": 0.5685891169762137,
+      "medicaid": 0.2013685239491691,
+      "medicare": 0.14499837080482242,
+      "uninsured": 0.08504398826979472
+    },
+    {
+      "month": 36,
+      "n_on_therapy": 3007,
+      "commercial": 0.5683405387429331,
+      "medicaid": 0.2008646491519787,
+      "medicare": 0.14632524110409045,
+      "uninsured": 0.08446957100099767
+    }
+  ],
+  "monthly_on_therapy_joint_mix": [
+    {
+      "month": 1,
+      "n_on_therapy": 11,
+      "commercial_covered": 0,
+      "medicaid_covered": 0,
+      "medicare_covered": 0,
+      "cash_pay": 11
+    },
+    {
+      "month": 2,
+      "n_on_therapy": 38,
+      "commercial_covered": 5,
+      "medicaid_covered": 1,
+      "medicare_covered": 0,
+      "cash_pay": 32
+    },
+    {
+      "month": 3,
+      "n_on_therapy": 68,
+      "commercial_covered": 8,
+      "medicaid_covered": 3,
+      "medicare_covered": 1,
+      "cash_pay": 56
+    },
+    {
+      "month": 4,
+      "n_on_therapy": 131,
+      "commercial_covered": 19,
+      "medicaid_covered": 6,
+      "medicare_covered": 4,
+      "cash_pay": 102
+    },
+    {
+      "month": 5,
+      "n_on_therapy": 202,
+      "commercial_covered": 27,
+      "medicaid_covered": 16,
+      "medicare_covered": 5,
+      "cash_pay": 154
+    },
+    {
+      "month": 6,
+      "n_on_therapy": 307,
+      "commercial_covered": 49,
+      "medicaid_covered": 19,
+      "medicare_covered": 11,
+      "cash_pay": 228
+    },
+    {
+      "month": 7,
+      "n_on_therapy": 455,
+      "commercial_covered": 74,
+      "medicaid_covered": 24,
+      "medicare_covered": 21,
+      "cash_pay": 336
+    },
+    {
+      "month": 8,
+      "n_on_therapy": 649,
+      "commercial_covered": 102,
+      "medicaid_covered": 29,
+      "medicare_covered": 29,
+      "cash_pay": 489
+    },
+    {
+      "month": 9,
+      "n_on_therapy": 876,
+      "commercial_covered": 135,
+      "medicaid_covered": 45,
+      "medicare_covered": 39,
+      "cash_pay": 657
+    },
+    {
+      "month": 10,
+      "n_on_therapy": 1155,
+      "commercial_covered": 206,
+      "medicaid_covered": 60,
+      "medicare_covered": 51,
+      "cash_pay": 838
+    },
+    {
+      "month": 11,
+      "n_on_therapy": 1477,
+      "commercial_covered": 261,
+      "medicaid_covered": 73,
+      "medicare_covered": 68,
+      "cash_pay": 1075
+    },
+    {
+      "month": 12,
+      "n_on_therapy": 1716,
+      "commercial_covered": 303,
+      "medicaid_covered": 96,
+      "medicare_covered": 81,
+      "cash_pay": 1236
+    },
+    {
+      "month": 13,
+      "n_on_therapy": 1978,
+      "commercial_covered": 348,
+      "medicaid_covered": 115,
+      "medicare_covered": 93,
+      "cash_pay": 1422
+    },
+    {
+      "month": 14,
+      "n_on_therapy": 2276,
+      "commercial_covered": 412,
+      "medicaid_covered": 135,
+      "medicare_covered": 107,
+      "cash_pay": 1622
+    },
+    {
+      "month": 15,
+      "n_on_therapy": 2536,
+      "commercial_covered": 458,
+      "medicaid_covered": 148,
+      "medicare_covered": 124,
+      "cash_pay": 1806
+    },
+    {
+      "month": 16,
+      "n_on_therapy": 2789,
+      "commercial_covered": 529,
+      "medicaid_covered": 163,
+      "medicare_covered": 135,
+      "cash_pay": 1962
+    },
+    {
+      "month": 17,
+      "n_on_therapy": 2975,
+      "commercial_covered": 593,
+      "medicaid_covered": 176,
+      "medicare_covered": 146,
+      "cash_pay": 2060
+    },
+    {
+      "month": 18,
+      "n_on_therapy": 3090,
+      "commercial_covered": 622,
+      "medicaid_covered": 181,
+      "medicare_covered": 154,
+      "cash_pay": 2133
+    },
+    {
+      "month": 19,
+      "n_on_therapy": 3206,
+      "commercial_covered": 643,
+      "medicaid_covered": 198,
+      "medicare_covered": 158,
+      "cash_pay": 2207
+    },
+    {
+      "month": 20,
+      "n_on_therapy": 3299,
+      "commercial_covered": 654,
+      "medicaid_covered": 203,
+      "medicare_covered": 163,
+      "cash_pay": 2279
+    },
+    {
+      "month": 21,
+      "n_on_therapy": 3370,
+      "commercial_covered": 662,
+      "medicaid_covered": 219,
+      "medicare_covered": 169,
+      "cash_pay": 2320
+    },
+    {
+      "month": 22,
+      "n_on_therapy": 3447,
+      "commercial_covered": 694,
+      "medicaid_covered": 224,
+      "medicare_covered": 174,
+      "cash_pay": 2355
+    },
+    {
+      "month": 23,
+      "n_on_therapy": 3493,
+      "commercial_covered": 710,
+      "medicaid_covered": 225,
+      "medicare_covered": 182,
+      "cash_pay": 2376
+    },
+    {
+      "month": 24,
+      "n_on_therapy": 3494,
+      "commercial_covered": 724,
+      "medicaid_covered": 227,
+      "medicare_covered": 184,
+      "cash_pay": 2359
+    },
+    {
+      "month": 25,
+      "n_on_therapy": 3472,
+      "commercial_covered": 717,
+      "medicaid_covered": 231,
+      "medicare_covered": 187,
+      "cash_pay": 2337
+    },
+    {
+      "month": 26,
+      "n_on_therapy": 3450,
+      "commercial_covered": 726,
+      "medicaid_covered": 231,
+      "medicare_covered": 191,
+      "cash_pay": 2302
+    },
+    {
+      "month": 27,
+      "n_on_therapy": 3423,
+      "commercial_covered": 729,
+      "medicaid_covered": 228,
+      "medicare_covered": 188,
+      "cash_pay": 2278
+    },
+    {
+      "month": 28,
+      "n_on_therapy": 3396,
+      "commercial_covered": 719,
+      "medicaid_covered": 232,
+      "medicare_covered": 185,
+      "cash_pay": 2260
+    },
+    {
+      "month": 29,
+      "n_on_therapy": 3371,
+      "commercial_covered": 718,
+      "medicaid_covered": 237,
+      "medicare_covered": 180,
+      "cash_pay": 2236
+    },
+    {
+      "month": 30,
+      "n_on_therapy": 3301,
+      "commercial_covered": 709,
+      "medicaid_covered": 235,
+      "medicare_covered": 176,
+      "cash_pay": 2181
+    },
+    {
+      "month": 31,
+      "n_on_therapy": 3266,
+      "commercial_covered": 721,
+      "medicaid_covered": 226,
+      "medicare_covered": 174,
+      "cash_pay": 2145
+    },
+    {
+      "month": 32,
+      "n_on_therapy": 3220,
+      "commercial_covered": 711,
+      "medicaid_covered": 230,
+      "medicare_covered": 171,
+      "cash_pay": 2108
+    },
+    {
+      "month": 33,
+      "n_on_therapy": 3184,
+      "commercial_covered": 705,
+      "medicaid_covered": 231,
+      "medicare_covered": 175,
+      "cash_pay": 2073
+    },
+    {
+      "month": 34,
+      "n_on_therapy": 3133,
+      "commercial_covered": 701,
+      "medicaid_covered": 227,
+      "medicare_covered": 171,
+      "cash_pay": 2034
+    },
+    {
+      "month": 35,
+      "n_on_therapy": 3069,
+      "commercial_covered": 689,
+      "medicaid_covered": 230,
+      "medicare_covered": 171,
+      "cash_pay": 1979
+    },
+    {
+      "month": 36,
+      "n_on_therapy": 3007,
+      "commercial_covered": 676,
+      "medicaid_covered": 221,
+      "medicare_covered": 172,
+      "cash_pay": 1938
+    }
+  ],
+  "pa_funnel": {
+    "pa_submitted": 4413,
+    "ever_reached_therapy": 6709,
+    "ever_abandoned": 11746,
+    "final_state_distribution": {
+      "not_yet_prescribed": 1509,
+      "pa_pending": 35,
+      "appealing": 1,
+      "abandoned": 11746,
+      "on_therapy": 3007,
+      "discontinued": 3702
+    }
+  },
+  "cumulative_discontinuation_by_horizon": {
+    "month_12": {
+      "n_eligible_for_this_horizon": 5543,
+      "cumulative_discontinuation_rate": 0.4562511275482591
+    },
+    "month_24": {
+      "n_eligible_for_this_horizon": 2020,
+      "cumulative_discontinuation_rate": 0.6534653465346535
+    },
+    "month_36": {
+      "n_eligible_for_this_horizon": 0,
+      "cumulative_discontinuation_rate": null
+    }
+  },
+  "peak_discontinuation_tenure_month": 2,
+  "final_month_snapshot": {
+    "not_yet_prescribed": 1509,
+    "pa_pending": 35,
+    "appealing": 1,
+    "abandoned": 11746,
+    "on_therapy": 3007,
+    "discontinued": 3702,
+    "month": 36
+  }
+}

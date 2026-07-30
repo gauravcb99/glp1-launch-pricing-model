@@ -1,0 +1,136 @@
+{
+  "n_iterations": 2500,
+  "random_seed": 20260731,
+  "net_revenue_distribution": {
+    "mean": 36924883.25786257,
+    "std": 3887175.352796716,
+    "p10": 32029486.17648899,
+    "p50_median": 36822765.36327724,
+    "p90": 41931890.8793021
+  },
+  "base_case_net_revenue_36mo": 38569242.90749438,
+  "probability_below_base_case": 0.6664,
+  "tornado_ranking": [
+    {
+      "driver": "discontinuation_hazard_scale",
+      "label": "Discontinuation hazard (overall scale)",
+      "standardized_coef": -0.7925252209878914,
+      "variance_share_pct": 64.6522110573983,
+      "p10": 0.7845389294473852,
+      "p90": 1.3142342383724028,
+      "net_revenue_swing_p10_p90": 8305262.713947474
+    },
+    {
+      "driver": "competitor_response_scale",
+      "label": "Competitor price response (uptake scale)",
+      "standardized_coef": 0.4908883621285829,
+      "variance_share_pct": 24.80405412328077,
+      "p10": 0.8353866414356621,
+      "p90": 1.1659493409795996,
+      "net_revenue_swing_p10_p90": 5137082.155509211
+    },
+    {
+      "driver": "pa_approval_rate",
+      "label": "PA first-submission approval rate",
+      "standardized_coef": 0.25590404828094826,
+      "variance_share_pct": 6.740801070295348,
+      "p10": 0.35508113092450955,
+      "p90": 0.44217498914213144,
+      "net_revenue_swing_p10_p90": 2695357.290107639
+    },
+    {
+      "driver": "commercial_rebate_pct",
+      "label": "Commercial rebate depth",
+      "standardized_coef": -0.17512616498994069,
+      "variance_share_pct": 3.1568887169145756,
+      "p10": 0.32760339068764366,
+      "p90": 0.4494515790596005,
+      "net_revenue_swing_p10_p90": 1844302.1010085365
+    },
+    {
+      "driver": "medicaid_coverage_share",
+      "label": "Medicaid coverage share (channel mix)",
+      "standardized_coef": 0.0790679374194156,
+      "variance_share_pct": 0.6435140270465746,
+      "p10": 0.21358536980287507,
+      "p90": 0.2911633409707471,
+      "net_revenue_swing_p10_p90": 828691.4654178558
+    },
+    {
+      "driver": "share_340b",
+      "label": "340B share of volume",
+      "standardized_coef": -0.004958700840324376,
+      "variance_share_pct": 0.0025310050644169616,
+      "p10": 0.07445906218718558,
+      "p90": 0.0856389560720218,
+      "net_revenue_swing_p10_p90": 52257.46229292399
+    }
+  ],
+  "tornado_r_squared": 0.9723592831842724,
+  "scenario_comparison": [
+    {
+      "scenario": "base",
+      "net_revenue_36mo": 38569242.90749438,
+      "gross_sales_36mo": 51643572.989125006,
+      "patients_ever_on_therapy": 6709,
+      "patients_on_therapy_month36": 3007,
+      "insured_net_price_per_patient_month": 662.8720769638013
+    },
+    {
+      "scenario": "aggressive_access",
+      "net_revenue_36mo": 44433565.50898587,
+      "gross_sales_36mo": 70332998.22475,
+      "patients_ever_on_therapy": 7720,
+      "patients_on_therapy_month36": 3557,
+      "insured_net_price_per_patient_month": 564.4951058076937
+    },
+    {
+      "scenario": "premium_narrow",
+      "net_revenue_36mo": 33155458.828718796,
+      "gross_sales_36mo": 39189746.252000004,
+      "patients_ever_on_therapy": 6063,
+      "patients_on_therapy_month36": 2658,
+      "insured_net_price_per_patient_month": 760.2975376685898
+    },
+    {
+      "scenario": "cash_pay_forward",
+      "net_revenue_36mo": 40700104.32627037,
+      "gross_sales_36mo": 53863220.30035,
+      "patients_ever_on_therapy": 10209,
+      "patients_on_therapy_month36": 4468,
+      "insured_net_price_per_patient_month": 662.8720769638013
+    }
+  ],
+  "driver_distributions": {
+    "pa_approval_rate": {
+      "low": 0.32,
+      "mode": 0.4,
+      "high": 0.48
+    },
+    "discontinuation_hazard_scale": {
+      "low": 0.6,
+      "mode": 1.0,
+      "high": 1.55
+    },
+    "commercial_rebate_pct": {
+      "low": 0.28,
+      "mode": 0.38,
+      "high": 0.5
+    },
+    "medicaid_coverage_share": {
+      "low": 0.18,
+      "mode": 0.26,
+      "high": 0.32
+    },
+    "share_340b": {
+      "low": 0.07,
+      "mode": 0.08,
+      "high": 0.09
+    },
+    "competitor_response_scale": {
+      "low": 0.7,
+      "mode": 1.0,
+      "high": 1.3
+    }
+  }
+}

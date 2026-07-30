@@ -1,0 +1,275 @@
+{
+  "random_seed": 20260729,
+  "panel_sizes": {
+    "payer": 400,
+    "cash_pay": 600
+  },
+  "gabor_granger": {
+    "price_ladder": [
+      199,
+      299,
+      399,
+      499,
+      599,
+      699,
+      849,
+      999,
+      1149,
+      1349,
+      1499
+    ],
+    "demand_curve": [
+      {
+        "price": 199,
+        "acceptance_rate": 0.7825167119377584,
+        "expected_revenue_per_respondent": 155.72082567561392
+      },
+      {
+        "price": 299,
+        "acceptance_rate": 0.6369748978425488,
+        "expected_revenue_per_respondent": 190.45549445492207
+      },
+      {
+        "price": 399,
+        "acceptance_rate": 0.46949920563433695,
+        "expected_revenue_per_respondent": 187.33018304810045
+      },
+      {
+        "price": 499,
+        "acceptance_rate": 0.3137137859737228,
+        "expected_revenue_per_respondent": 156.54317920088766
+      },
+      {
+        "price": 599,
+        "acceptance_rate": 0.1929133272203708,
+        "expected_revenue_per_respondent": 115.5550830050021
+      },
+      {
+        "price": 699,
+        "acceptance_rate": 0.11107869201185477,
+        "expected_revenue_per_respondent": 77.64400571628649
+      },
+      {
+        "price": 849,
+        "acceptance_rate": 0.04388578222649725,
+        "expected_revenue_per_respondent": 37.25902911029616
+      },
+      {
+        "price": 999,
+        "acceptance_rate": 0.015819004710472026,
+        "expected_revenue_per_respondent": 15.803185705761553
+      },
+      {
+        "price": 1149,
+        "acceptance_rate": 0.005538398752930567,
+        "expected_revenue_per_respondent": 6.3636201671172214
+      },
+      {
+        "price": 1349,
+        "acceptance_rate": 0.0013154198992825395,
+        "expected_revenue_per_respondent": 1.7745014441321458
+      },
+      {
+        "price": 1499,
+        "acceptance_rate": 0.000409485365838654,
+        "expected_revenue_per_respondent": 0.6138185633921424
+      }
+    ],
+    "revenue_max_price": 299.0
+  },
+  "van_westendorp": {
+    "pmc": 244.24040066777962,
+    "ipp": 327.07289927657206,
+    "pme": 395.07512520868113,
+    "opp": 290.9015025041736,
+    "acceptable_range": [
+      244.24040066777962,
+      395.07512520868113
+    ]
+  },
+  "conjoint": {
+    "estimated_part_worths": {
+      "price_per_100": -0.09190567243497781,
+      "price_per_100_x_cashpay": -0.10034394810215855,
+      "efficacy": 4.0461880242607675,
+      "is_daily_oral": -0.1538937667466394,
+      "is_improved_tolerability": 0.3346679318259849,
+      "is_non_preferred_pa": -0.5896650598416617,
+      "is_cash_pay_only": -1.0876219348058622
+    },
+    "true_vs_estimated_recovery_check": {
+      "price_per_100__payer": {
+        "true": -0.084,
+        "estimated": -0.09190567243497781
+      },
+      "price_per_100__cashpay": {
+        "true": -0.196,
+        "estimated": -0.19224962053713635
+      },
+      "efficacy": {
+        "true": 4.2,
+        "estimated": 4.0461880242607675
+      },
+      "is_daily_oral": {
+        "true": -0.15,
+        "estimated": -0.1538937667466394
+      },
+      "is_improved_tolerability": {
+        "true": 0.35,
+        "estimated": 0.3346679318259849
+      },
+      "is_non_preferred_pa": {
+        "true": -0.55,
+        "estimated": -0.5896650598416617
+      },
+      "is_cash_pay_only": {
+        "true": -1.1,
+        "estimated": -1.0876219348058622
+      }
+    },
+    "attribute_importance_pct": {
+      "price": 30.5,
+      "efficacy": 14.5,
+      "dosing_route": 5.4,
+      "tolerability": 11.7,
+      "coverage_tier": 37.9
+    },
+    "wtp_per_percentage_point_efficacy_usd": {
+      "payer": 44.02544388240452,
+      "cash_pay": 21.04653321528495
+    },
+    "price_share_response_curve": [
+      {
+        "price": 399,
+        "share_of_preference": 0.5814472307810271,
+        "expected_revenue_index": 231.99744508162982
+      },
+      {
+        "price": 449,
+        "share_of_preference": 0.5630084705556152,
+        "expected_revenue_index": 252.79080327947122
+      },
+      {
+        "price": 499,
+        "share_of_preference": 0.5443263786111546,
+        "expected_revenue_index": 271.61886292696613
+      },
+      {
+        "price": 549,
+        "share_of_preference": 0.5254664410499961,
+        "expected_revenue_index": 288.4810761364478
+      },
+      {
+        "price": 599,
+        "share_of_preference": 0.50649724028385,
+        "expected_revenue_index": 303.39184693002613
+      },
+      {
+        "price": 649,
+        "share_of_preference": 0.4874893183251365,
+        "expected_revenue_index": 316.38056759301355
+      },
+      {
+        "price": 699,
+        "share_of_preference": 0.46851396511202,
+        "expected_revenue_index": 327.49126161330196
+      },
+      {
+        "price": 749,
+        "share_of_preference": 0.4496419774859681,
+        "expected_revenue_index": 336.7818411369901
+      },
+      {
+        "price": 799,
+        "share_of_preference": 0.4309424363852707,
+        "expected_revenue_index": 344.3230066718313
+      },
+      {
+        "price": 849,
+        "share_of_preference": 0.41248154862659087,
+        "expected_revenue_index": 350.19683478397565
+      },
+      {
+        "price": 899,
+        "share_of_preference": 0.39432159543835904,
+        "expected_revenue_index": 354.4951142990848
+      },
+      {
+        "price": 949,
+        "share_of_preference": 0.3765200231007471,
+        "expected_revenue_index": 357.31750192260904
+      },
+      {
+        "price": 999,
+        "share_of_preference": 0.35912870229250204,
+        "expected_revenue_index": 358.7695735902095
+      },
+      {
+        "price": 1049,
+        "share_of_preference": 0.34219337285185963,
+        "expected_revenue_index": 358.96084812160075
+      },
+      {
+        "price": 1099,
+        "share_of_preference": 0.3257532804825718,
+        "expected_revenue_index": 358.0028552503464
+      },
+      {
+        "price": 1149,
+        "share_of_preference": 0.3098410022805131,
+        "expected_revenue_index": 356.00731162030957
+      },
+      {
+        "price": 1199,
+        "share_of_preference": 0.2944824494904794,
+        "expected_revenue_index": 353.0844569390848
+      },
+      {
+        "price": 1249,
+        "share_of_preference": 0.2796970291056383,
+        "expected_revenue_index": 349.34158935294226
+      },
+      {
+        "price": 1299,
+        "share_of_preference": 0.26549794105888913,
+        "expected_revenue_index": 344.881825435497
+      },
+      {
+        "price": 1349,
+        "share_of_preference": 0.2518925848838711,
+        "expected_revenue_index": 339.80309700834215
+      },
+      {
+        "price": 1399,
+        "share_of_preference": 0.2388830487237898,
+        "expected_revenue_index": 334.19738516458193
+      },
+      {
+        "price": 1449,
+        "share_of_preference": 0.2264666541862674,
+        "expected_revenue_index": 328.1501819159015
+      },
+      {
+        "price": 1499,
+        "share_of_preference": 0.21463653244792918,
+        "expected_revenue_index": 321.74016213944583
+      },
+      {
+        "price": 1549,
+        "share_of_preference": 0.20338220983611482,
+        "expected_revenue_index": 315.0390430361419
+      }
+    ],
+    "revenue_max_price": 1049.0
+  },
+  "reconciliation": {
+    "gabor_granger_revenue_max_price": 299.0,
+    "van_westendorp_acceptable_range": [
+      244.24040066777962,
+      395.07512520868113
+    ],
+    "van_westendorp_opp": 290.9015025041736,
+    "van_westendorp_ipp": 327.07289927657206,
+    "conjoint_revenue_max_price": 1049.0
+  }
+}

@@ -1,0 +1,83 @@
+# Results — hypothetical next-generation GLP-1 obesity therapeutic launch pricing case
+
+Generated 2026-07-30T03:55:36.623816+00:00 | master random seed `20260729`
+
+Every figure below is machine-written from `outputs/part{1..4}_*.json` — see `outputs/results.json` for the full machine-readable version this file is rendered from.
+
+## Part 1 — Willingness-to-pay research
+
+| Method | Recommendation |
+|---|---|
+| Gabor-Granger | Revenue-max price $299.00/mo (cash-pay panel; upper-bound caveat applies) |
+| Van Westendorp | Acceptable range $244.24-$395.08, OPP $290.90 |
+| Conjoint / share-of-preference | Revenue-max price $1,049.00/mo |
+
+**Selected launch price: $1,049.00/month WAC.** Conjoint revenue-max price selected over Gabor-Granger and Van Westendorp because it is the only Part 1 method that includes payer decision-makers and frames the choice competitively against real incumbent WAC, rather than testing the cash-pay channel in isolation.
+
+Conjoint attribute importance: price 30.5%, efficacy 14.5%, dosing_route 5.4%, tolerability 11.7%, coverage_tier 37.9%
+
+## Part 2 — Longitudinal access and uptake model
+
+Simulated eligible cohort: 20,000. PA submitted: 4,413. Ever reached therapy: 6,709. Ever abandoned: 11,746.
+
+| Horizon | Cumulative discontinuation |
+|---|---|
+| month 12 | 45.6% (n=5,543) |
+| month 24 | 65.3% (n=2,020) |
+| month 36 | n/a (n=0) |
+
+**Titration-phase discontinuation peaks at month 2** of therapy (titration window: 5 months) — this emerged from the hazard structure; no month was targeted in advance.
+
+## Part 3 — Gross-to-net waterfall
+
+Launch WAC: $1,049.00/mo. Launch cash-pay price: $367.15/mo. IRA scenario applied: True.
+
+| Year | Gross sales | Net revenue | Net-to-gross | Net $/patient-month |
+|---|---|---|---|---|
+| 1 | $3,876,999.10 | $3,005,852.15 | 77.5% | $424.26 |
+| 2 | $21,772,747.66 | $16,424,429.35 | 75.4% | $456.83 |
+| 3 | $25,993,826.23 | $19,138,961.41 | 73.6% | $487.10 |
+
+36-month total: gross $51,643,572.99, net $38,569,242.91, overall net-to-gross 74.7%.
+
+**Insurance-channel-only net price: $662.87/patient-month**, vs. the Part 1 SSR Health commercial benchmark of $708.33/month (a validation check, not a forced match).
+
+Medicare price-negotiation eligibility: year 9 post-approval — outside this model's 3-year horizon, so no negotiated price is applied (informational only).
+
+## Part 4 — Monte Carlo and sensitivity analysis
+
+2,500 iterations. 36-month net revenue distribution: mean $36.9M, P10 $32.0M, P50 $36.8M, P90 $41.9M.
+
+**Base case ($38.6M) is beaten (i.e., actual net revenue falls below it) in 66.6% of Monte Carlo draws** — the deterministic Part 3 point estimate is more optimistic than the model's own median.
+
+### Tornado — contribution to variance in net revenue
+
+| Driver | Share of variance | Net revenue swing (P10-P90) |
+|---|---|---|
+| discontinuation_hazard_scale | 64.7% | $8.3M |
+| competitor_response_scale | 24.8% | $5.1M |
+| pa_approval_rate | 6.7% | $2.7M |
+| commercial_rebate_pct | 3.2% | $1.8M |
+| medicaid_coverage_share | 0.6% | $0.8M |
+| share_340b | 0.0% | $0.1M |
+
+(R² of the six-driver variance decomposition: 0.97)
+
+### Scenario comparison
+
+| Scenario | Net revenue (36mo) | Patients ever on therapy |
+|---|---|---|
+| Base | $38.6M | 6,709 |
+| Aggressive Access | $44.4M | 7,720 |
+| Premium Narrow | $33.2M | 6,063 |
+| Cash Pay Forward | $40.7M | 10,209 |
+
+## Cross-part synthesis — the price you set vs. the price you realize
+
+- List price (WAC): $1,049.00/month
+- Insurance-channel net price (rebate gap only): $662.87/month
+- Blended net price, all channels, month 36 (rebate + channel-mix gap): $492.96/month
+- 36-month net revenue point estimate: $38.6M
+- 36-month net revenue, Monte Carlo P10/P50/P90: $32.0M / $36.8M / $41.9M
+- Probability the point estimate is beaten: 66.6%
+- Top variance driver: **Discontinuation hazard (overall scale)** (64.7% of variance)
