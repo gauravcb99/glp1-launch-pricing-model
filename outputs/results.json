@@ -1,6 +1,6 @@
 {
   "project": "Hypothetical next-generation GLP-1 obesity therapeutic \u2014 launch pricing case",
-  "generated_at_utc": "2026-07-30T18:41:07.684451+00:00",
+  "generated_at_utc": "2026-07-30T18:48:25.097871+00:00",
   "master_random_seed": 20260729,
   "note": "Every field below is read back from outputs/part{1..5}_*.json, which are themselves written directly by src/wtp_research.py, src/access_model.py, src/gtn_waterfall.py, src/monte_carlo.py, and src/price_optimization.py. Nothing in this file or in RESULTS.md is hand-transcribed.",
   "part1_wtp_research": {
@@ -801,7 +801,27 @@
       }
     ],
     "ira_negotiation_eligible_year_post_approval": 9,
-    "ira_negotiation_within_model_horizon": false
+    "ira_negotiation_within_model_horizon": false,
+    "ira_layer_breakdown": {
+      "part_d_manufacturer_discount": {
+        "status": "ACTIVE_AND_MATERIAL",
+        "amount_36mo": 739628.8019875002,
+        "pct_of_net_revenue_36mo": 0.019176648184706345,
+        "note": "A real, working deduction already shaping every result in this project."
+      },
+      "medicare_inflation_rebate": {
+        "status": "ACTIVE_BUT_IMMATERIAL_AT_THIS_HORIZON",
+        "amount_36mo": 90135.3151210049,
+        "pct_of_net_revenue_36mo": 0.0023369739286090764,
+        "note": "Correctly computed and unit-tested, small because WAC growth only modestly outpaces CPI-U within 3 years."
+      },
+      "medicare_negotiation": {
+        "status": "INERT_WITHIN_MODEL_HORIZON",
+        "eligible_year_post_approval": 9,
+        "within_model_horizon": false,
+        "note": "Eligibility year is correctly computed and unit-tested; no negotiated price is or could be simulated because year 9 falls entirely outside this model's 3-year horizon. Extending the horizon to make this material was considered and rejected \u2014 it would require sourcing and building the actual IRA Maximum Fair Price statutory formula, which does not exist in this codebase, rather than fabricate a number."
+      }
+    }
   },
   "part4_monte_carlo": {
     "source_file": "outputs/part4_montecarlo_results.json",

@@ -453,12 +453,35 @@ Specific and unsparing, per the project's own ground rules:
   full within-year deductible/OOP-phase simulation of how accumulator and
   maximizer plan designs actually change a patient's cost-sharing month to
   month.
-- **The IRA Part D redesign uses full 2029/2031 phase-in discount rates
-  throughout**, not the actual year-by-year phase-in schedule.
-- **Medicare drug price negotiation is out of scope** — this product would
-  not be negotiation-eligible until year 9 post-approval, outside this
-  model's 3-year horizon, so no negotiated price is simulated (the
-  eligibility year is computed and reported, not the price effect).
+- **The IRA layer's three sub-mechanics behave differently, and reporting
+  them as one thing would overstate what this model shows** — stated
+  plainly rather than left to be inferred:
+  - The **Part D Manufacturer Discount** (10% initial-coverage-phase, 20%
+    catastrophic-phase) is genuinely ACTIVE and MATERIAL: $739,629 over
+    36 months, 1.92% of net revenue — a real, working deduction already
+    shaping every result in this project, computed from full 2029/2031
+    phase-in rates throughout rather than the actual year-by-year
+    phase-in schedule (a documented simplification, not an omission).
+  - The **IRA-created Medicare inflation rebate** is ACTIVE and correctly
+    computed (unit-tested against the same statutory formula as the
+    pre-existing Medicaid CPI penalty) but IMMATERIAL at this horizon:
+    $90,135 over 36 months, 0.23% of net revenue — small because WAC growth
+    only modestly outpaces CPI-U and only Medicare-channel volume is
+    exposed to it within 3 years.
+  - **Medicare drug price negotiation is INERT within this model's
+    horizon, not decorative** — the eligibility mechanism is correctly
+    computed (year 9 post-approval for a small molecule) and unit-tested,
+    but 9 years falls entirely outside this model's 3-year horizon, so no
+    negotiated price is or could be simulated. Extending the horizon to
+    make this material was considered and explicitly rejected for this
+    build: it would require sourcing and implementing the actual IRA
+    Maximum Fair Price statutory formula, which does not exist anywhere in
+    this codebase and was not available to source and build responsibly
+    within scope — building it without that sourcing would mean
+    fabricating a negotiated-price number, which this project's own rules
+    prohibit. The eligibility YEAR is a real, defensible finding; the
+    absence of a negotiated PRICE is an honest scope boundary, not a gap
+    in the arithmetic.
 - **Part 4's Monte Carlo varies six named drivers and holds every other
   parameter fixed at its point estimate** — real total uncertainty is
   larger than the reported P10-P90 band, which only reflects uncertainty in

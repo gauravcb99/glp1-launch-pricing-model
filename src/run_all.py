@@ -113,6 +113,40 @@ def assemble_results_json():
         k: v / part2["n_eligible_cohort"] for k, v in part2["pa_funnel"].items() if isinstance(v, (int, float))
     }
 
+    # IRA layer reclassification (Fix 4, Option B): the three sub-mechanics
+    # behave differently and should not be reported as one thing. Computed
+    # here, not asserted, so "material" vs. "immaterial" vs. "inert" are
+    # each backed by an actual number.
+    ira_part_d_discount_36mo = sum(y["medicare_part_d_discount"] for y in part3["yearly_waterfall"])
+    ira_inflation_rebate_36mo = sum(y["medicare_inflation_rebate"] for y in part3["yearly_waterfall"])
+    ira_layer_breakdown = {
+        "part_d_manufacturer_discount": {
+            "status": "ACTIVE_AND_MATERIAL",
+            "amount_36mo": ira_part_d_discount_36mo,
+            "pct_of_net_revenue_36mo": ira_part_d_discount_36mo / part3["overall_net_revenue_36mo"],
+            "note": "A real, working deduction already shaping every result in this project.",
+        },
+        "medicare_inflation_rebate": {
+            "status": "ACTIVE_BUT_IMMATERIAL_AT_THIS_HORIZON",
+            "amount_36mo": ira_inflation_rebate_36mo,
+            "pct_of_net_revenue_36mo": ira_inflation_rebate_36mo / part3["overall_net_revenue_36mo"],
+            "note": "Correctly computed and unit-tested, small because WAC growth only modestly outpaces CPI-U within 3 years.",
+        },
+        "medicare_negotiation": {
+            "status": "INERT_WITHIN_MODEL_HORIZON",
+            "eligible_year_post_approval": part3["ira_negotiation_eligible_year_post_approval"],
+            "within_model_horizon": part3["ira_negotiation_within_model_horizon"],
+            "note": (
+                "Eligibility year is correctly computed and unit-tested; no negotiated "
+                "price is or could be simulated because year 9 falls entirely outside "
+                "this model's 3-year horizon. Extending the horizon to make this "
+                "material was considered and rejected — it would require sourcing and "
+                "building the actual IRA Maximum Fair Price statutory formula, which "
+                "does not exist in this codebase, rather than fabricate a number."
+            ),
+        },
+    }
+
     results = {
         "project": "Hypothetical next-generation GLP-1 obesity therapeutic — launch pricing case",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -187,6 +221,7 @@ def assemble_results_json():
             "yearly_waterfall": part3["yearly_waterfall"],
             "ira_negotiation_eligible_year_post_approval": part3["ira_negotiation_eligible_year_post_approval"],
             "ira_negotiation_within_model_horizon": part3["ira_negotiation_within_model_horizon"],
+            "ira_layer_breakdown": ira_layer_breakdown,
         },
         "part4_monte_carlo": {
             "source_file": "outputs/part4_montecarlo_results.json",
@@ -410,7 +445,33 @@ def write_results_md(r):
     lines.append("")
     lines.append(f"**Insurance-channel-only net price: {fmt_money(part3['insurance_channel_only_net_price_per_patient_month'])}/patient-month**, vs. the Part 1 SSR Health commercial benchmark of {fmt_money(part3['ssr_health_commercial_net_price_benchmark_monthly'])}/month (a validation check, not a forced match).")
     lines.append("")
-    lines.append(f"Medicare price-negotiation eligibility: year {part3['ira_negotiation_eligible_year_post_approval']} post-approval — outside this model's 3-year horizon, so no negotiated price is applied (informational only).")
+    lines.append("### The IRA layer's three sub-mechanics — not one thing")
+    lines.append("")
+    ira = part3["ira_layer_breakdown"]
+    lines.append(
+        f"- **Part D Manufacturer Discount — ACTIVE AND MATERIAL**: "
+        f"{fmt_money(ira['part_d_manufacturer_discount']['amount_36mo'])} over 36 months "
+        f"({ira['part_d_manufacturer_discount']['pct_of_net_revenue_36mo']:.2%} of net revenue) — "
+        f"a real, working deduction already shaping every result in this project."
+    )
+    lines.append(
+        f"- **Medicare inflation rebate — active but immaterial at this horizon**: "
+        f"{fmt_money(ira['medicare_inflation_rebate']['amount_36mo'])} over 36 months "
+        f"({ira['medicare_inflation_rebate']['pct_of_net_revenue_36mo']:.2%} of net revenue) — "
+        f"correctly computed and unit-tested, just small because WAC growth only "
+        f"modestly outpaces CPI-U within 3 years."
+    )
+    lines.append(
+        f"- **Medicare price negotiation — inert within this model's horizon, not "
+        f"decorative**: eligibility year {ira['medicare_negotiation']['eligible_year_post_approval']} "
+        f"post-approval is correctly computed and unit-tested, but falls entirely "
+        f"outside this model's 3-year horizon, so no negotiated price is or could "
+        f"be simulated. Extending the horizon to make this material was considered "
+        f"and explicitly rejected for this build — it would require sourcing and "
+        f"implementing the actual IRA Maximum Fair Price statutory formula, which "
+        f"does not exist in this codebase, rather than fabricate a negotiated-price "
+        f"number to fill the gap."
+    )
     lines.append("")
     lines.append("### Absolute figures (cohort-scale, not a market forecast)")
     lines.append("")

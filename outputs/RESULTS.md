@@ -1,6 +1,6 @@
 # Results — hypothetical next-generation GLP-1 obesity therapeutic launch pricing case
 
-Generated 2026-07-30T18:41:07.684451+00:00 | master random seed `20260729`
+Generated 2026-07-30T18:48:25.097871+00:00 | master random seed `20260729`
 
 Every figure below is machine-written from `outputs/part{1..5}_*.json` — see `outputs/results.json` for the full machine-readable version this file is rendered from.
 
@@ -56,7 +56,11 @@ Simulated eligible cohort: 20,000. PA submitted: 4,413. Ever reached therapy: 6,
 
 **Insurance-channel-only net price: $662.87/patient-month**, vs. the Part 1 SSR Health commercial benchmark of $708.33/month (a validation check, not a forced match).
 
-Medicare price-negotiation eligibility: year 9 post-approval — outside this model's 3-year horizon, so no negotiated price is applied (informational only).
+### The IRA layer's three sub-mechanics — not one thing
+
+- **Part D Manufacturer Discount — ACTIVE AND MATERIAL**: $739,628.80 over 36 months (1.92% of net revenue) — a real, working deduction already shaping every result in this project.
+- **Medicare inflation rebate — active but immaterial at this horizon**: $90,135.32 over 36 months (0.23% of net revenue) — correctly computed and unit-tested, just small because WAC growth only modestly outpaces CPI-U within 3 years.
+- **Medicare price negotiation — inert within this model's horizon, not decorative**: eligibility year 9 post-approval is correctly computed and unit-tested, but falls entirely outside this model's 3-year horizon, so no negotiated price is or could be simulated. Extending the horizon to make this material was considered and explicitly rejected for this build — it would require sourcing and implementing the actual IRA Maximum Fair Price statutory formula, which does not exist in this codebase, rather than fabricate a negotiated-price number to fill the gap.
 
 ### Absolute figures (cohort-scale, not a market forecast)
 
