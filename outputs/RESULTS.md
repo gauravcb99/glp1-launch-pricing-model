@@ -1,20 +1,28 @@
 # Results — hypothetical next-generation GLP-1 obesity therapeutic launch pricing case
 
-Generated 2026-07-30T04:51:41.622896+00:00 | master random seed `20260729`
+Generated 2026-07-30T16:32:47.952939+00:00 | master random seed `20260729`
 
 Every figure below is machine-written from `outputs/part{1..4}_*.json` — see `outputs/results.json` for the full machine-readable version this file is rendered from.
 
-## Part 1 — Willingness-to-pay research
+## Part 1 — Willingness-to-pay research, by panel
 
-| Method | Recommendation |
-|---|---|
-| Gabor-Granger | Revenue-max price $299.00/mo (cash-pay panel; upper-bound caveat applies) |
-| Van Westendorp | Acceptable range $244.24-$395.08, OPP $290.90 |
-| Conjoint / share-of-preference | Revenue-max price $1,049.00/mo |
+Each method is run independently on the payer panel and the cash-pay panel — there is no pooled or reconciled cross-panel estimate. Within a panel, the three methods should broadly agree; across panels, they should not, and that divergence is the finding (see below).
 
-**Selected launch price: $1,049.00/month WAC.** Conjoint revenue-max price selected over Gabor-Granger and Van Westendorp because it is the only Part 1 method that includes payer decision-makers and frames the choice competitively against real incumbent WAC, rather than testing the cash-pay channel in isolation.
+| Method | Payer panel | Cash-pay panel |
+|---|---|---|
+| Gabor-Granger (revenue-max) | $599.00/mo | $299.00/mo |
+| Van Westendorp (PMC / OPP / IPP / PME) | $481.03 / $481.03 / $660.96 / $773.80 | $246.98 / $299.44 / $328.88 / $392.58 |
+| Conjoint (revenue-max) | $1,699.00/mo | $849.00/mo |
 
-Conjoint attribute importance: price 30.5%, efficacy 14.5%, dosing_route 5.4%, tolerability 11.7%, coverage_tier 37.9%
+**WAC analytical anchor in use: $1,049.00/month** — NOTE: this is a legacy figure from an earlier pooled-panel conjoint model and does NOT match the freshly re-run payer-panel-only conjoint revenue-max shown in the table above ($1,699.00/month). This discrepancy is flagged, not resolved, pending the launch-price-selection rework. WAC should be anchored to the payer panel, not the cash-pay panel, because WAC is a payer-facing number by definition — cash-pay reservation prices were never candidates for it. (This explains WHICH panel; it does not by itself justify the specific dollar figure currently hardcoded as LAUNCH_WAC_MONTHLY — see the discrepancy note above if one is shown.)
+
+Conjoint attribute importance, payer panel: price 28.5%, efficacy 18.9%, dosing_route 4.6%, tolerability 12.4%, coverage_tier 35.7%
+
+Conjoint attribute importance, cash-pay panel: price 49.4%, efficacy 11.4%, dosing_route 3.0%, tolerability 9.9%, coverage_tier 26.3%
+
+### Why the panels diverge, and why that is the point
+
+A real willingness-to-pay study fields payer and cash-pay research separately and does not reconcile across them — they are different buyers answering different questions ("what net price justifies formulary placement" vs. "what will I personally pay out of pocket"). The methods diverging within expectation *inside* each panel (Gabor-Granger's no-refusal anchoring pushing its number toward the panel's upper bound; Van Westendorp measuring acceptability rather than demand; the conjoint capturing competitive substitution that the other two methods cannot) is a normal, explainable spread. The panels diverging from EACH OTHER is not a modeling artifact to average away — it is why WAC (a payer-facing list price) and the cash-pay price are set as two separate numbers in this project, exactly as they are in the real market this project is modeled on.
 
 ## Part 2 — Longitudinal access and uptake model
 

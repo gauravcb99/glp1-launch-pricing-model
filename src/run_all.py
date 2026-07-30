@@ -78,26 +78,16 @@ def assemble_results_json():
             "source_file": "outputs/part1_wtp_results.json",
             "random_seed": part1["random_seed"],
             "panel_sizes": part1["panel_sizes"],
-            "gabor_granger_revenue_max_price": part1["gabor_granger"]["revenue_max_price"],
-            "van_westendorp": {
-                "pmc": part1["van_westendorp"]["pmc"],
-                "opp": part1["van_westendorp"]["opp"],
-                "ipp": part1["van_westendorp"]["ipp"],
-                "pme": part1["van_westendorp"]["pme"],
-                "acceptable_range": part1["van_westendorp"]["acceptable_range"],
-            },
-            "conjoint": {
-                "revenue_max_price": part1["conjoint"]["revenue_max_price"],
-                "attribute_importance_pct": part1["conjoint"]["attribute_importance_pct"],
-                "wtp_per_percentage_point_efficacy_usd": part1["conjoint"]["wtp_per_percentage_point_efficacy_usd"],
-            },
+            "by_panel": part1["by_panel"],
+            "methodology_note": part1["note_on_methodology"],
             "selected_launch_price_monthly": p.LAUNCH_WAC_MONTHLY,
             "selected_launch_price_rationale": (
-                "Conjoint revenue-max price selected over Gabor-Granger and "
-                "Van Westendorp because it is the only Part 1 method that "
-                "includes payer decision-makers and frames the choice "
-                "competitively against real incumbent WAC, rather than "
-                "testing the cash-pay channel in isolation."
+                "WAC should be anchored to the payer panel, not the cash-pay panel, "
+                "because WAC is a payer-facing number by definition — cash-pay "
+                "reservation prices were never candidates for it. (This explains "
+                "WHICH panel; it does not by itself justify the specific dollar "
+                "figure currently hardcoded as LAUNCH_WAC_MONTHLY — see the "
+                "discrepancy note above if one is shown.)"
             ),
         },
         "part2_access_model": {
@@ -189,17 +179,69 @@ def write_results_md(r):
     lines.append("Every figure below is machine-written from `outputs/part{1..4}_*.json` — see `outputs/results.json` for the full machine-readable version this file is rendered from.")
     lines.append("")
 
-    lines.append("## Part 1 — Willingness-to-pay research")
+    lines.append("## Part 1 — Willingness-to-pay research, by panel")
     lines.append("")
-    lines.append("| Method | Recommendation |")
-    lines.append("|---|---|")
-    lines.append(f"| Gabor-Granger | Revenue-max price {fmt_money(part1['gabor_granger_revenue_max_price'])}/mo (cash-pay panel; upper-bound caveat applies) |")
-    lines.append(f"| Van Westendorp | Acceptable range {fmt_money(part1['van_westendorp']['pmc'])}-{fmt_money(part1['van_westendorp']['pme'])}, OPP {fmt_money(part1['van_westendorp']['opp'])} |")
-    lines.append(f"| Conjoint / share-of-preference | Revenue-max price {fmt_money(part1['conjoint']['revenue_max_price'])}/mo |")
+    lines.append(
+        "Each method is run independently on the payer panel and the cash-pay "
+        "panel — there is no pooled or reconciled cross-panel estimate. Within "
+        "a panel, the three methods should broadly agree; across panels, they "
+        "should not, and that divergence is the finding (see below)."
+    )
     lines.append("")
-    lines.append(f"**Selected launch price: {fmt_money(part1['selected_launch_price_monthly'])}/month WAC.** {part1['selected_launch_price_rationale']}")
+    payer = part1["by_panel"]["payer"]
+    cash = part1["by_panel"]["cash_pay"]
+    lines.append("| Method | Payer panel | Cash-pay panel |")
+    lines.append("|---|---|---|")
+    lines.append(
+        f"| Gabor-Granger (revenue-max) | {fmt_money(payer['gabor_granger']['revenue_max_price'])}/mo | "
+        f"{fmt_money(cash['gabor_granger']['revenue_max_price'])}/mo |"
+    )
+    lines.append(
+        f"| Van Westendorp (PMC / OPP / IPP / PME) | {fmt_money(payer['van_westendorp']['pmc'])} / "
+        f"{fmt_money(payer['van_westendorp']['opp'])} / {fmt_money(payer['van_westendorp']['ipp'])} / "
+        f"{fmt_money(payer['van_westendorp']['pme'])} | {fmt_money(cash['van_westendorp']['pmc'])} / "
+        f"{fmt_money(cash['van_westendorp']['opp'])} / {fmt_money(cash['van_westendorp']['ipp'])} / "
+        f"{fmt_money(cash['van_westendorp']['pme'])} |"
+    )
+    lines.append(
+        f"| Conjoint (revenue-max) | {fmt_money(payer['conjoint']['revenue_max_price'])}/mo | "
+        f"{fmt_money(cash['conjoint']['revenue_max_price'])}/mo |"
+    )
     lines.append("")
-    lines.append("Conjoint attribute importance: " + ", ".join(f"{k} {v}%" for k, v in part1["conjoint"]["attribute_importance_pct"].items()))
+    _payer_conjoint_max = payer["conjoint"]["revenue_max_price"]
+    _anchor = part1["selected_launch_price_monthly"]
+    if abs(_anchor - _payer_conjoint_max) > 1.0:
+        lines.append(
+            f"**WAC analytical anchor in use: {fmt_money(_anchor)}/month** — NOTE: this is a "
+            f"legacy figure from an earlier pooled-panel conjoint model and does NOT match the "
+            f"freshly re-run payer-panel-only conjoint revenue-max shown in the table above "
+            f"({fmt_money(_payer_conjoint_max)}/month). This discrepancy is flagged, not resolved, "
+            f"pending the launch-price-selection rework. {part1['selected_launch_price_rationale']}"
+        )
+    else:
+        lines.append(f"**WAC analytical anchor: {fmt_money(_anchor)}/month** (payer-panel conjoint revenue-max). {part1['selected_launch_price_rationale']}")
+    lines.append("")
+    lines.append("Conjoint attribute importance, payer panel: " + ", ".join(f"{k} {v}%" for k, v in payer["conjoint"]["attribute_importance_pct"].items()))
+    lines.append("")
+    lines.append("Conjoint attribute importance, cash-pay panel: " + ", ".join(f"{k} {v}%" for k, v in cash["conjoint"]["attribute_importance_pct"].items()))
+    lines.append("")
+    lines.append("### Why the panels diverge, and why that is the point")
+    lines.append("")
+    lines.append(
+        "A real willingness-to-pay study fields payer and cash-pay research "
+        "separately and does not reconcile across them — they are different "
+        "buyers answering different questions (\"what net price justifies "
+        "formulary placement\" vs. \"what will I personally pay out of "
+        "pocket\"). The methods diverging within expectation *inside* each "
+        "panel (Gabor-Granger's no-refusal anchoring pushing its number "
+        "toward the panel's upper bound; Van Westendorp measuring acceptability "
+        "rather than demand; the conjoint capturing competitive substitution "
+        "that the other two methods cannot) is a normal, explainable spread. "
+        "The panels diverging from EACH OTHER is not a modeling artifact to "
+        "average away — it is why WAC (a payer-facing list price) and the "
+        "cash-pay price are set as two separate numbers in this project, "
+        "exactly as they are in the real market this project is modeled on."
+    )
     lines.append("")
 
     lines.append("## Part 2 — Longitudinal access and uptake model")

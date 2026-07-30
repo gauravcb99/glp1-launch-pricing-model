@@ -9,10 +9,26 @@ the respondent panels, their reservation prices, and the conjoint
 data-generating utilities are simulated from those anchors using
 documented distributional assumptions.
 
-Three standard pricing-research methods are implemented:
+Three standard pricing-research methods are implemented, and — as of the
+segmentation fix below — each is run INDEPENDENTLY on two respondent
+panels rather than pooled:
   1. Gabor-Granger        (sequential price acceptance)
   2. Van Westendorp PSM   (price sensitivity meter, four questions)
   3. Discrete choice conjoint (multinomial logit, share-of-preference)
+
+WHY BY-PANEL, NOT POOLED: an earlier version of this module ran
+Gabor-Granger and Van Westendorp on the cash-pay panel only, and the
+conjoint on a pooled payer+cash-pay panel with a price-sensitivity
+interaction term. That produced a $299 vs. $1,049 "3.5x method
+disagreement" that was actually a population-mismatch artifact, not a
+methodological finding — the three numbers were never measuring the same
+population. Running all three methods on both panels independently makes
+the real, defensible finding visible: WITHIN a panel, the methods should
+broadly agree (and where they don't, the standard method-level caveats
+explain why); ACROSS panels, they should NOT agree, because payer
+decision-makers and cash-pay consumers are genuinely different buyers who
+value this product differently. See README.md, "Why the panels diverge,
+and why that is the point."
 
 Run standalone: `python src/wtp_research.py` from the project root.
 """
@@ -35,6 +51,9 @@ from src.style import apply_style, CATEGORICAL, INK_SECONDARY, INK_MUTED, GRIDLI
 OUTPUTS = ROOT / "outputs"
 FIGURES = OUTPUTS / "figures"
 FIGURES.mkdir(parents=True, exist_ok=True)
+
+PANEL_COLOR = {"payer": CATEGORICAL[0], "cash_pay": CATEGORICAL[1]}
+PANEL_LABEL = {"payer": "Payer panel", "cash_pay": "Cash-pay panel"}
 
 
 # ===========================================================================
@@ -110,8 +129,7 @@ def run_gabor_granger(panel: pd.DataFrame) -> tuple[pd.DataFrame, float]:
     product with no competitive frame of reference, which structurally
     inflates stated willingness to pay relative to a market with visible
     alternatives. Its revenue-maximizing price should be read as an upper
-    bound, not a standalone recommendation — see the reconciliation
-    discussion in README.md.
+    bound WITHIN this panel, not a standalone recommendation.
     """
     scale = p.GABOR_GRANGER_LOGISTIC_SCALE
     rows = []
@@ -204,12 +222,11 @@ def run_van_westendorp(panel: pd.DataFrame, rng: np.random.Generator) -> dict:
 
 
 # ===========================================================================
-# Method 3 — Discrete choice conjoint (multinomial logit)
+# Method 3 — Discrete choice conjoint (multinomial logit), fit PER PANEL
 # ===========================================================================
 
 FEATURE_NAMES = [
     "price_per_100",
-    "price_per_100_x_cashpay",
     "efficacy",
     "is_daily_oral",
     "is_improved_tolerability",
@@ -233,11 +250,18 @@ def _full_factorial_profiles() -> list[dict]:
     return profiles
 
 
-def _encode_profile(profile: dict, is_cashpay: int) -> np.ndarray:
+def _encode_profile(profile: dict) -> np.ndarray:
+    """
+    Profile attributes alone determine this encoding — a product profile
+    (price, efficacy, dosing, tolerability, coverage) means the same thing
+    regardless of which panel is looking at it. Segment only enters through
+    which panel's DATA (and therefore which panel's fitted price
+    sensitivity) is used, not through the encoding itself — so, unlike the
+    earlier pooled model, there is no cash-pay interaction column here.
+    """
     return np.array(
         [
             profile["price"] / 100.0,
-            (profile["price"] / 100.0) * is_cashpay,
             profile["efficacy"],
             1.0 if profile["dosing"] == "daily_oral" else 0.0,
             1.0 if profile["tolerability"] == "improved_GI_tolerability" else 0.0,
@@ -248,17 +272,15 @@ def _encode_profile(profile: dict, is_cashpay: int) -> np.ndarray:
 
 
 def _true_utility_vector(is_cashpay: int) -> np.ndarray:
+    """The hidden data-generating utility for whichever panel is being
+    simulated — segment enters ONLY through the price-sensitivity
+    multiplier, matching FEATURE_NAMES order."""
     price_mult = (
         p.CONJOINT_PRICE_SENSITIVITY_MULT_CASHPAY if is_cashpay else p.CONJOINT_PRICE_SENSITIVITY_MULT_PAYER
     )
-    # Matches FEATURE_NAMES order. The interaction term is only used at
-    # simulation time via price_mult on the base price feature (see
-    # simulate_conjoint_choices); the "true" vector here is for reporting
-    # the payer-segment truth against which estimates are compared.
     return np.array(
         [
             p.CONJOINT_TRUE_UTIL_PRICE_PER_100USD * price_mult,
-            0.0,
             p.CONJOINT_TRUE_UTIL_EFFICACY_PER_PCT,
             p.CONJOINT_TRUE_UTIL_DAILY_ORAL,
             p.CONJOINT_TRUE_UTIL_IMPROVED_TOLERABILITY,
@@ -268,37 +290,29 @@ def _true_utility_vector(is_cashpay: int) -> np.ndarray:
     )
 
 
-def simulate_conjoint_choices(panel: pd.DataFrame, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray, int]:
+def simulate_conjoint_choices_for_panel(panel: pd.DataFrame, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray, int, int]:
     """
-    Simulate choice-based conjoint tasks: for each simulated respondent and
-    each of N_CONJOINT_TASKS_PER_RESPONDENT tasks, draw
-    N_CONJOINT_ALTERNATIVES_PER_TASK distinct profiles from the full
-    factorial design (random full-profile tasks, not a D-efficient
-    designed experiment — see limitations in README.md), compute each
-    alternative's true utility under a random-utility (McFadden) model with
-    Gumbel-distributed noise, and record which alternative the simulated
-    respondent picks (utility-maximizing choice).
+    Simulate choice-based conjoint tasks for a SINGLE panel (payer-only or
+    cash-pay-only — segment is uniform within the panel passed in). Random
+    full-profile tasks, not a D-efficient designed experiment (see
+    limitations in README.md); true utility uses a Gumbel-noise random-
+    utility (McFadden) model.
 
-    Returns (X, chosen_idx, n_alts) where X has shape
-    (n_tasks * n_alts, n_features) and chosen_idx has shape (n_tasks,).
+    Returns (X, chosen_idx, n_alts, is_cashpay).
     """
+    is_cashpay = 1 if panel["segment"].iloc[0] == "cash_pay" else 0
+    true_beta = _true_utility_vector(is_cashpay)
+
     profiles = _full_factorial_profiles()
     n_alts = p.N_CONJOINT_ALTERNATIVES_PER_TASK
     n_tasks_per_resp = p.N_CONJOINT_TASKS_PER_RESPONDENT
-    n_features = len(FEATURE_NAMES)
 
     X_rows = []
     chosen_idx = []
-
-    for _, resp in panel.iterrows():
-        is_cashpay = 1 if resp["segment"] == "cash_pay" else 0
-        true_beta = _true_utility_vector(is_cashpay).copy()
-        # apply the segment price-sensitivity multiplier directly to the
-        # base price coefficient (the interaction slot stays 0 here since
-        # it is an ESTIMATION device, not part of the true per-respondent DGP)
+    for _ in range(len(panel)):
         for _ in range(n_tasks_per_resp):
             profile_idx = rng.choice(len(profiles), size=n_alts, replace=False)
-            task_X = np.stack([_encode_profile(profiles[i], is_cashpay) for i in profile_idx])
+            task_X = np.stack([_encode_profile(profiles[i]) for i in profile_idx])
             V = task_X @ true_beta
             noise = rng.gumbel(loc=0.0, scale=p.CONJOINT_CHOICE_NOISE_SCALE, size=n_alts)
             choice = int(np.argmax(V + noise))
@@ -307,7 +321,7 @@ def simulate_conjoint_choices(panel: pd.DataFrame, rng: np.random.Generator) -> 
 
     X = np.vstack(X_rows)
     chosen_idx = np.array(chosen_idx)
-    return X, chosen_idx, n_alts
+    return X, chosen_idx, n_alts, is_cashpay
 
 
 def fit_conditional_logit(X: np.ndarray, chosen_idx: np.ndarray, n_alts: int) -> np.ndarray:
@@ -362,24 +376,17 @@ def compute_attribute_importance(beta: dict) -> dict:
     return {k: round(100 * v / total, 1) for k, v in ranges.items()}
 
 
-def simulate_share_of_preference(beta: dict, panel: pd.DataFrame) -> pd.DataFrame:
+def simulate_share_of_preference_for_panel(beta: dict) -> pd.DataFrame:
     """
     Price-share response curve for the hypothetical next-gen product
-    against real competitor profiles, using ESTIMATED (not true) part-worths
-    — as an analyst would in a real engagement, where the true DGP is
-    unknown. Segment-specific price sensitivity uses the estimated
-    interaction term. Aggregate share blends the payer and cash-pay panels
-    in the same proportion as the survey panel itself (parameters.
-    N_RESPONDENTS_PAYER / N_RESPONDENTS_CASH_PAY) — a simplification flagged
-    in README.md "What this model does not do", since Part 2 builds a more
-    careful, sourced payer-mix model for the actual population.
+    against real competitor profiles, using THIS PANEL's own estimated
+    (not true) part-worths — no blending with the other panel. Represents
+    "what fraction of THIS panel's decision-makers would prefer the
+    next-gen product over the named competitors at price X."
     """
     competitors = p.COMPETITOR_PROFILES
+    beta_vec = np.array([beta[k] for k in FEATURE_NAMES])
     rows = []
-    n_payer = (panel["segment"] == "payer").sum()
-    n_cashpay = (panel["segment"] == "cash_pay").sum()
-    n_total = n_payer + n_cashpay
-
     for nextgen_price in p.NEXTGEN_PRICE_SWEEP:
         nextgen_profile = {
             "price": nextgen_price,
@@ -389,156 +396,169 @@ def simulate_share_of_preference(beta: dict, panel: pd.DataFrame) -> pd.DataFram
             "coverage": "non_preferred_PA_required",
         }
         alt_profiles = [nextgen_profile] + list(competitors.values())
-
-        seg_shares = {}
-        for seg, is_cashpay in (("payer", 0), ("cash_pay", 1)):
-            beta_vec = np.array(
-                [
-                    beta["price_per_100"] + beta["price_per_100_x_cashpay"] * is_cashpay,
-                    0.0,
-                    beta["efficacy"],
-                    beta["is_daily_oral"],
-                    beta["is_improved_tolerability"],
-                    beta["is_non_preferred_pa"],
-                    beta["is_cash_pay_only"],
-                ]
-            )
-            X_alts = np.stack([_encode_profile(prof, is_cashpay) for prof in alt_profiles])
-            V = X_alts @ beta_vec
-            V -= V.max()
-            share = np.exp(V) / np.exp(V).sum()
-            seg_shares[seg] = share[0]  # nextgen is alt 0
-
-        blended_share = (n_payer * seg_shares["payer"] + n_cashpay * seg_shares["cash_pay"]) / n_total
+        X_alts = np.stack([_encode_profile(prof) for prof in alt_profiles])
+        V = X_alts @ beta_vec
+        V -= V.max()
+        share = np.exp(V) / np.exp(V).sum()
         rows.append(
             {
                 "price": nextgen_price,
-                "share_of_preference": blended_share,
-                "expected_revenue_index": nextgen_price * blended_share,
+                "share_of_preference": share[0],
+                "expected_revenue_index": nextgen_price * share[0],
             }
         )
     return pd.DataFrame(rows)
 
 
 # ===========================================================================
-# Figures
+# Per-panel orchestration
 # ===========================================================================
 
-def plot_gabor_granger(gg_df: pd.DataFrame, revenue_max_price: float):
-    apply_style()
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.5, 6.4), sharex=True, height_ratios=[1, 1])
+def run_full_analysis_for_panel(panel_name: str, panel: pd.DataFrame, rng: np.random.Generator) -> dict:
+    gg_df, gg_revenue_max_price = run_gabor_granger(panel)
+    vw = run_van_westendorp(panel, rng)
 
-    ax1.plot(gg_df["price"], gg_df["acceptance_rate"] * 100, color=CATEGORICAL[0], marker="o", markersize=5, linewidth=2)
+    X, chosen_idx, n_alts, is_cashpay = simulate_conjoint_choices_for_panel(panel, rng)
+    beta_hat = fit_conditional_logit(X, chosen_idx, n_alts)
+    beta_dict = dict(zip(FEATURE_NAMES, beta_hat.tolist()))
+
+    true_beta = _true_utility_vector(is_cashpay)
+    recovery_check = {
+        name: {"true": float(true_beta[i]), "estimated": beta_dict[name]} for i, name in enumerate(FEATURE_NAMES)
+    }
+
+    importance = compute_attribute_importance(beta_dict)
+    wtp_per_pp_efficacy = beta_dict["efficacy"] * 0.01 / abs(beta_dict["price_per_100"]) * 100
+
+    share_df = simulate_share_of_preference_for_panel(beta_dict)
+    conjoint_revenue_max_price = float(share_df.loc[share_df["expected_revenue_index"].idxmax(), "price"])
+
+    return {
+        "panel_name": panel_name,
+        "n_respondents": len(panel),
+        "gabor_granger": {
+            "demand_curve": gg_df,
+            "revenue_max_price": gg_revenue_max_price,
+        },
+        "van_westendorp": vw,
+        "conjoint": {
+            "estimated_part_worths": beta_dict,
+            "true_vs_estimated_recovery_check": recovery_check,
+            "attribute_importance_pct": importance,
+            "wtp_per_percentage_point_efficacy_usd": wtp_per_pp_efficacy,
+            "price_share_response_curve": share_df,
+            "revenue_max_price": conjoint_revenue_max_price,
+        },
+    }
+
+
+# ===========================================================================
+# Figures — each shows both panels together, since the divergence between
+# panels is the point, not something to hide by faceting separately.
+# ===========================================================================
+
+def plot_gabor_granger(results_by_panel: dict):
+    apply_style()
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 6.8), sharex=True, height_ratios=[1, 1])
+
+    for panel_name, r in results_by_panel.items():
+        gg_df = r["gabor_granger"]["demand_curve"]
+        color = PANEL_COLOR[panel_name]
+        ax1.plot(gg_df["price"], gg_df["acceptance_rate"] * 100, color=color, marker="o", markersize=4, linewidth=2, label=PANEL_LABEL[panel_name])
+        ax2.plot(gg_df["price"], gg_df["expected_revenue_per_respondent"], color=color, marker="s", markersize=4, linewidth=2, label=PANEL_LABEL[panel_name])
+        for ax in (ax1, ax2):
+            ax.axvline(r["gabor_granger"]["revenue_max_price"], color=color, linewidth=1, linestyle=":")
+
     ax1.set_ylabel("Simulated acceptance rate (%)")
     ax1.set_ylim(0, 100)
-    ax1.set_title("Gabor-Granger: simulated demand and revenue curves", loc="left", fontsize=13, color="#0b0b0b")
-
-    ax2.plot(gg_df["price"], gg_df["expected_revenue_per_respondent"], color=CATEGORICAL[1], marker="s", markersize=5, linewidth=2)
+    ax1.set_title("Gabor-Granger by panel — populations, not methods, disagree", loc="left", fontsize=12.5, color="#0b0b0b")
+    ax1.legend(loc="upper right", fontsize=9)
     ax2.set_ylabel("Expected revenue\nper respondent ($)")
     ax2.set_xlabel("Monthly price ($)")
-
-    for ax in (ax1, ax2):
-        ax.axvline(revenue_max_price, color=INK_MUTED, linewidth=1, linestyle=":")
-    ax2.annotate(
-        f"Revenue-max price ${revenue_max_price:,.0f}",
-        xy=(revenue_max_price, gg_df["expected_revenue_per_respondent"].max()),
-        xytext=(8, -4),
-        textcoords="offset points",
-        fontsize=9,
-        color=INK_SECONDARY,
-    )
 
     fig.tight_layout()
     fig.savefig(FIGURES / "gabor_granger.png")
     plt.close(fig)
 
 
-def plot_van_westendorp(vw: dict):
+def plot_van_westendorp(results_by_panel: dict):
     apply_style()
-    fig, ax = plt.subplots(figsize=(7.5, 4.8))
-    grid = vw["price_grid"]
-    ax.plot(grid, vw["too_cheap_curve"] * 100, color=CATEGORICAL[0], linewidth=2, label="Too cheap")
-    ax.plot(grid, vw["cheap_curve"] * 100, color=CATEGORICAL[2], linewidth=2, label="Cheap")
-    ax.plot(grid, vw["expensive_curve"] * 100, color=CATEGORICAL[1], linewidth=2, label="Expensive")
-    ax.plot(grid, vw["too_expensive_curve"] * 100, color=CATEGORICAL[6], linewidth=2, label="Too expensive")
+    fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.2), sharey=True)
 
-    for key in ("pmc", "ipp", "pme", "opp"):
-        ax.axvline(vw[key], color=INK_MUTED, linewidth=0.8, linestyle=":")
+    for ax, (panel_name, r) in zip(axes, results_by_panel.items()):
+        vw = r["van_westendorp"]
+        grid = vw["price_grid"]
+        ax.plot(grid, vw["too_cheap_curve"] * 100, color=CATEGORICAL[0], linewidth=2, label="Too cheap")
+        ax.plot(grid, vw["cheap_curve"] * 100, color=CATEGORICAL[2], linewidth=2, label="Cheap")
+        ax.plot(grid, vw["expensive_curve"] * 100, color=CATEGORICAL[1], linewidth=2, label="Expensive")
+        ax.plot(grid, vw["too_expensive_curve"] * 100, color=CATEGORICAL[6], linewidth=2, label="Too expensive")
+        for key in ("pmc", "ipp", "pme", "opp"):
+            ax.axvline(vw[key], color=INK_MUTED, linewidth=0.8, linestyle=":")
+        summary = (
+            f"PMC ${vw['pmc']:,.0f}\nOPP ${vw['opp']:,.0f}\nIPP ${vw['ipp']:,.0f}\nPME ${vw['pme']:,.0f}"
+        )
+        ax.text(
+            0.97, 0.60, summary, transform=ax.transAxes, ha="right", va="top", fontsize=8.5,
+            color=INK_SECONDARY, family="monospace",
+            bbox=dict(boxstyle="round,pad=0.35", facecolor="#fcfcfb", edgecolor=GRIDLINE),
+        )
+        ax.set_xlabel("Monthly price ($)")
+        ax.set_xlim(0, grid.max())
+        ax.set_title(PANEL_LABEL[panel_name], loc="left", fontsize=12, color="#0b0b0b")
 
-    summary = (
-        f"PMC (marginal cheapness)   ${vw['pmc']:,.0f}\n"
-        f"OPP (optimal price)        ${vw['opp']:,.0f}\n"
-        f"IPP (indifference price)   ${vw['ipp']:,.0f}\n"
-        f"PME (marginal expensiveness) ${vw['pme']:,.0f}"
-    )
-    ax.text(
-        0.98,
-        0.55,
-        summary,
-        transform=ax.transAxes,
-        ha="right",
-        va="top",
-        fontsize=9,
-        color=INK_SECONDARY,
-        family="monospace",
-        bbox=dict(boxstyle="round,pad=0.4", facecolor="#fcfcfb", edgecolor=GRIDLINE),
-    )
-
-    ax.set_xlabel("Monthly price ($)")
-    ax.set_ylabel("Cumulative % of simulated respondents")
-    ax.set_ylim(0, 100)
-    ax.set_xlim(0, grid.max())
-    ax.legend(loc="upper left", bbox_to_anchor=(0.62, 0.98), fontsize=9)
-    ax.set_title("Van Westendorp Price Sensitivity Meter", loc="left", fontsize=13, color="#0b0b0b")
+    axes[0].set_ylabel("Cumulative % of simulated respondents")
+    axes[0].set_ylim(0, 100)
+    axes[1].legend(loc="upper left", bbox_to_anchor=(0.42, 0.98), fontsize=8.5)
+    fig.suptitle("Van Westendorp by panel", fontsize=13, color="#0b0b0b", x=0.02, ha="left")
     fig.tight_layout()
     fig.savefig(FIGURES / "van_westendorp.png")
     plt.close(fig)
 
 
-def plot_share_of_preference(share_df: pd.DataFrame, revenue_max_price: float):
+def plot_share_of_preference(results_by_panel: dict):
     apply_style()
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.5, 6.4), sharex=True, height_ratios=[1, 1])
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 6.8), sharex=True, height_ratios=[1, 1])
 
-    ax1.plot(share_df["price"], share_df["share_of_preference"] * 100, color=CATEGORICAL[0], marker="o", markersize=4, linewidth=2)
+    for panel_name, r in results_by_panel.items():
+        share_df = r["conjoint"]["price_share_response_curve"]
+        color = PANEL_COLOR[panel_name]
+        ax1.plot(share_df["price"], share_df["share_of_preference"] * 100, color=color, marker="o", markersize=4, linewidth=2, label=PANEL_LABEL[panel_name])
+        ax2.plot(share_df["price"], share_df["expected_revenue_index"], color=color, marker="s", markersize=4, linewidth=2, label=PANEL_LABEL[panel_name])
+        for ax in (ax1, ax2):
+            ax.axvline(r["conjoint"]["revenue_max_price"], color=color, linewidth=1, linestyle=":")
+
     ax1.set_ylabel("Share of preference (%)")
-    ax1.set_title("Conjoint share-of-preference vs. price (next-gen product)", loc="left", fontsize=13, color="#0b0b0b")
-
-    ax2.plot(share_df["price"], share_df["expected_revenue_index"], color=CATEGORICAL[1], marker="s", markersize=4, linewidth=2)
+    ax1.set_title("Conjoint share-of-preference by panel", loc="left", fontsize=12.5, color="#0b0b0b")
+    ax1.legend(loc="upper right", fontsize=9)
     ax2.set_ylabel("Revenue index\n(price × share)")
     ax2.set_xlabel("Next-gen product monthly price ($)")
-
-    for ax in (ax1, ax2):
-        ax.axvline(revenue_max_price, color=INK_MUTED, linewidth=1, linestyle=":")
-    ax2.annotate(
-        f"Revenue-max price ${revenue_max_price:,.0f}",
-        xy=(revenue_max_price, share_df["expected_revenue_index"].max()),
-        xytext=(8, -4),
-        textcoords="offset points",
-        fontsize=9,
-        color=INK_SECONDARY,
-    )
 
     fig.tight_layout()
     fig.savefig(FIGURES / "conjoint_price_share.png")
     plt.close(fig)
 
 
-def plot_attribute_importance(importance: dict):
+def plot_attribute_importance(results_by_panel: dict):
     apply_style()
-    labels = list(importance.keys())
-    values = [importance[k] for k in labels]
-    order = np.argsort(values)
-    labels = [labels[i] for i in order]
-    values = [values[i] for i in order]
+    attrs = list(next(iter(results_by_panel.values()))["conjoint"]["attribute_importance_pct"].keys())
+    y = np.arange(len(attrs))
+    height = 0.35
 
-    fig, ax = plt.subplots(figsize=(7.5, 4.0))
-    ax.barh(labels, values, color=CATEGORICAL[0])
-    for i, v in enumerate(values):
-        ax.text(v + 1, i, f"{v:.1f}%", va="center", fontsize=9, color=INK_SECONDARY)
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    for i, (panel_name, r) in enumerate(results_by_panel.items()):
+        importance = r["conjoint"]["attribute_importance_pct"]
+        values = [importance[a] for a in attrs]
+        offset = (i - 0.5) * height
+        ax.barh(y + offset, values, height=height, color=PANEL_COLOR[panel_name], label=PANEL_LABEL[panel_name])
+        for yi, v in zip(y + offset, values):
+            ax.text(v + 1, yi, f"{v:.1f}%", va="center", fontsize=8, color=INK_SECONDARY)
+
+    ax.set_yticks(y)
+    ax.set_yticklabels(attrs)
     ax.set_xlabel("Relative importance (%)")
-    ax.set_xlim(0, max(values) * 1.25)
-    ax.grid(axis="y", visible=False)
-    ax.set_title("Conjoint attribute importance", loc="left", fontsize=13, color="#0b0b0b")
+    ax.set_xlim(0, 50)
+    ax.legend(loc="lower right", fontsize=9)
+    ax.set_title("Conjoint attribute importance by panel", loc="left", fontsize=13, color="#0b0b0b")
     fig.tight_layout()
     fig.savefig(FIGURES / "conjoint_attribute_importance.png")
     plt.close(fig)
@@ -553,104 +573,69 @@ def main():
 
     payer_panel = simulate_payer_panel(rng)
     cashpay_panel = simulate_cash_pay_panel(rng)
-    full_panel = pd.concat([payer_panel, cashpay_panel], ignore_index=True)
 
-    # ---- Method 1: Gabor-Granger (cash-pay panel — a consumer-facing method) ----
-    gg_df, gg_revenue_max_price = run_gabor_granger(cashpay_panel)
-    plot_gabor_granger(gg_df, gg_revenue_max_price)
-
-    # ---- Method 2: Van Westendorp (cash-pay panel) ----
-    vw = run_van_westendorp(cashpay_panel, rng)
-    plot_van_westendorp(vw)
-
-    # ---- Method 3: Conjoint / discrete choice (full panel, payer + cash-pay) ----
-    X, chosen_idx, n_alts = simulate_conjoint_choices(full_panel, rng)
-    beta_hat = fit_conditional_logit(X, chosen_idx, n_alts)
-    beta_dict = dict(zip(FEATURE_NAMES, beta_hat.tolist()))
-
-    true_payer_price = p.CONJOINT_TRUE_UTIL_PRICE_PER_100USD * p.CONJOINT_PRICE_SENSITIVITY_MULT_PAYER
-    true_cashpay_price = p.CONJOINT_TRUE_UTIL_PRICE_PER_100USD * p.CONJOINT_PRICE_SENSITIVITY_MULT_CASHPAY
-    recovery_check = {
-        "price_per_100__payer": {"true": true_payer_price, "estimated": beta_dict["price_per_100"]},
-        "price_per_100__cashpay": {
-            "true": true_cashpay_price,
-            "estimated": beta_dict["price_per_100"] + beta_dict["price_per_100_x_cashpay"],
-        },
-        "efficacy": {"true": p.CONJOINT_TRUE_UTIL_EFFICACY_PER_PCT, "estimated": beta_dict["efficacy"]},
-        "is_daily_oral": {"true": p.CONJOINT_TRUE_UTIL_DAILY_ORAL, "estimated": beta_dict["is_daily_oral"]},
-        "is_improved_tolerability": {
-            "true": p.CONJOINT_TRUE_UTIL_IMPROVED_TOLERABILITY,
-            "estimated": beta_dict["is_improved_tolerability"],
-        },
-        "is_non_preferred_pa": {
-            "true": p.CONJOINT_TRUE_UTIL_NON_PREFERRED_PA,
-            "estimated": beta_dict["is_non_preferred_pa"],
-        },
-        "is_cash_pay_only": {"true": p.CONJOINT_TRUE_UTIL_CASH_PAY_ONLY, "estimated": beta_dict["is_cash_pay_only"]},
+    results_by_panel = {
+        "payer": run_full_analysis_for_panel("payer", payer_panel, rng),
+        "cash_pay": run_full_analysis_for_panel("cash_pay", cashpay_panel, rng),
     }
 
-    importance = compute_attribute_importance(beta_dict)
-    plot_attribute_importance(importance)
+    plot_gabor_granger(results_by_panel)
+    plot_van_westendorp(results_by_panel)
+    plot_share_of_preference(results_by_panel)
+    plot_attribute_importance(results_by_panel)
 
-    wtp_per_pp_efficacy_payer = beta_dict["efficacy"] * 0.01 / abs(beta_dict["price_per_100"]) * 100
-    cashpay_price_coef = beta_dict["price_per_100"] + beta_dict["price_per_100_x_cashpay"]
-    wtp_per_pp_efficacy_cashpay = beta_dict["efficacy"] * 0.01 / abs(cashpay_price_coef) * 100
+    def serialize_panel(r):
+        return {
+            "n_respondents": r["n_respondents"],
+            "gabor_granger": {
+                "demand_curve": r["gabor_granger"]["demand_curve"].to_dict(orient="records"),
+                "revenue_max_price": r["gabor_granger"]["revenue_max_price"],
+            },
+            "van_westendorp": {
+                "pmc": r["van_westendorp"]["pmc"],
+                "ipp": r["van_westendorp"]["ipp"],
+                "pme": r["van_westendorp"]["pme"],
+                "opp": r["van_westendorp"]["opp"],
+                "acceptable_range": r["van_westendorp"]["acceptable_range"],
+            },
+            "conjoint": {
+                "estimated_part_worths": r["conjoint"]["estimated_part_worths"],
+                "true_vs_estimated_recovery_check": r["conjoint"]["true_vs_estimated_recovery_check"],
+                "attribute_importance_pct": r["conjoint"]["attribute_importance_pct"],
+                "wtp_per_percentage_point_efficacy_usd": r["conjoint"]["wtp_per_percentage_point_efficacy_usd"],
+                "price_share_response_curve": r["conjoint"]["price_share_response_curve"].to_dict(orient="records"),
+                "revenue_max_price": r["conjoint"]["revenue_max_price"],
+            },
+        }
 
-    share_df = simulate_share_of_preference(beta_dict, full_panel)
-    conjoint_revenue_max_price = float(
-        share_df.loc[share_df["expected_revenue_index"].idxmax(), "price"]
-    )
-    plot_share_of_preference(share_df, conjoint_revenue_max_price)
-
-    # ---- Reconciliation across the three methods ----
-    reconciliation = {
-        "gabor_granger_revenue_max_price": gg_revenue_max_price,
-        "van_westendorp_acceptable_range": vw["acceptable_range"],
-        "van_westendorp_opp": vw["opp"],
-        "van_westendorp_ipp": vw["ipp"],
-        "conjoint_revenue_max_price": conjoint_revenue_max_price,
-    }
+    by_panel = {name: serialize_panel(r) for name, r in results_by_panel.items()}
 
     results = {
         "random_seed": p.RANDOM_SEED,
         "panel_sizes": {"payer": int(p.N_RESPONDENTS_PAYER), "cash_pay": int(p.N_RESPONDENTS_CASH_PAY)},
-        "gabor_granger": {
-            "price_ladder": p.GABOR_GRANGER_PRICE_LADDER,
-            "demand_curve": gg_df.to_dict(orient="records"),
-            "revenue_max_price": gg_revenue_max_price,
-        },
-        "van_westendorp": {
-            "pmc": vw["pmc"],
-            "ipp": vw["ipp"],
-            "pme": vw["pme"],
-            "opp": vw["opp"],
-            "acceptable_range": vw["acceptable_range"],
-        },
-        "conjoint": {
-            "estimated_part_worths": beta_dict,
-            "true_vs_estimated_recovery_check": recovery_check,
-            "attribute_importance_pct": importance,
-            "wtp_per_percentage_point_efficacy_usd": {
-                "payer": wtp_per_pp_efficacy_payer,
-                "cash_pay": wtp_per_pp_efficacy_cashpay,
-            },
-            "price_share_response_curve": share_df.to_dict(orient="records"),
-            "revenue_max_price": conjoint_revenue_max_price,
-        },
-        "reconciliation": reconciliation,
+        "by_panel": by_panel,
+        "note_on_methodology": (
+            "Each of the three methods (Gabor-Granger, Van Westendorp, conjoint) is run "
+            "INDEPENDENTLY on each panel. There is no pooled/reconciled cross-panel estimate "
+            "in this file by design — see README.md 'Why the panels diverge, and why that is "
+            "the point.' Within a panel, compare the three methods. Across panels, expect "
+            "divergence; that divergence is the finding, not noise to average away."
+        ),
     }
 
     with open(OUTPUTS / "part1_wtp_results.json", "w") as f:
         json.dump(results, f, indent=2, default=float)
 
-    print("Part 1 — WTP research complete.")
-    print(f"  Gabor-Granger revenue-max price:   ${gg_revenue_max_price:,.0f}")
-    print(f"  Van Westendorp acceptable range:   ${vw['pmc']:,.0f} - ${vw['pme']:,.0f}  (OPP ${vw['opp']:,.0f})")
-    print(f"  Conjoint revenue-max price:        ${conjoint_revenue_max_price:,.0f}")
-    print(f"  Attribute importance:              {importance}")
-    print(f"  WTP per 1pp weight loss (payer):   ${wtp_per_pp_efficacy_payer:,.2f}/mo")
-    print(f"  WTP per 1pp weight loss (cashpay): ${wtp_per_pp_efficacy_cashpay:,.2f}/mo")
-    print(f"  Wrote: {OUTPUTS / 'part1_wtp_results.json'}")
+    print("Part 1 — WTP research complete (segmented by panel).")
+    for panel_name, r in results_by_panel.items():
+        print(f"\n  --- {PANEL_LABEL[panel_name]} (n={r['n_respondents']}) ---")
+        print(f"  Gabor-Granger revenue-max price:  ${r['gabor_granger']['revenue_max_price']:,.0f}")
+        vw = r["van_westendorp"]
+        print(f"  Van Westendorp: PMC ${vw['pmc']:,.0f}  OPP ${vw['opp']:,.0f}  IPP ${vw['ipp']:,.0f}  PME ${vw['pme']:,.0f}")
+        print(f"  Conjoint revenue-max price:       ${r['conjoint']['revenue_max_price']:,.0f}")
+        print(f"  Conjoint attribute importance:    {r['conjoint']['attribute_importance_pct']}")
+        print(f"  WTP per 1pp efficacy:             ${r['conjoint']['wtp_per_percentage_point_efficacy_usd']:,.2f}/mo")
+    print(f"\n  Wrote: {OUTPUTS / 'part1_wtp_results.json'}")
     print(f"  Figures: {FIGURES}")
 
 

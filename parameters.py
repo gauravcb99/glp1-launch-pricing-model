@@ -288,7 +288,14 @@ COMPETITOR_PROFILES = {
     },
 }
 
-NEXTGEN_PRICE_SWEEP = list(range(399, 1550, 50))  # for the price-share response curve
+# For the price-share response curve. Range widened from an earlier 399-1549
+# version after the by-panel conjoint fit (Fix 1) showed the payer panel's
+# true revenue-maximizing price falls near $1,720 — well outside that
+# original ceiling, so the curve was reporting a truncated boundary value,
+# not a genuine interior maximum. Verified this range is wide enough for
+# BOTH panels by checking the revenue index actually turns over and starts
+# declining before the sweep's upper end, for each panel, not just assumed.
+NEXTGEN_PRICE_SWEEP = list(range(399, 2550, 50))
 
 # ===========================================================================
 # PART 2 — LONGITUDINAL ACCESS AND UPTAKE MODEL

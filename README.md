@@ -91,21 +91,29 @@ Two synthetic respondent panels: 400 simulated payer/formulary
 decision-makers and 600 simulated cash-pay consumers, each with a
 heterogeneous lognormal reservation price anchored to real market data (SSR
 Health net price for payers, blended LillyDirect/NovoCare self-pay pricing
-for cash-pay). Three methods run against these panels:
+for cash-pay). All three methods run INDEPENDENTLY on BOTH panels — there is
+no pooling or cross-panel reconciliation:
 
 - **Gabor-Granger**: sequential price-ladder acceptance, modeled as a
   logistic (not deterministic-cliff) function of price vs. reservation
-  price, on the cash-pay panel.
+  price.
 - **Van Westendorp PSM**: four-question price sensitivity meter, deriving
   the standard PMC/IPP/PME/OPP intersections from simulated per-respondent
-  threshold prices, on the cash-pay panel.
+  threshold prices.
 - **Conjoint / discrete choice**: a full-factorial synthetic choice-based
   conjoint (price, efficacy, dosing route, tolerability, coverage tier),
-  fit via maximum-likelihood conditional logit (McFadden), on the pooled
-  payer + cash-pay panel. A "true vs. estimated part-worth" recovery check
-  is reported directly in the output — the estimated coefficients land
-  within a few percent of the hidden data-generating truth, validating that
-  the simulate-then-estimate pipeline actually works, not just runs.
+  fit via maximum-likelihood conditional logit (McFadden) SEPARATELY on
+  each panel's own choice data. A "true vs. estimated part-worth" recovery
+  check is reported directly in the output for both panels — the estimated
+  coefficients land within a few percent of the hidden data-generating
+  truth, validating that the simulate-then-estimate pipeline actually
+  works, not just runs.
+
+An earlier version of this module ran Gabor-Granger and Van Westendorp on
+the cash-pay panel only and the conjoint on a pooled panel, which produced
+a $299-vs-$1,049 "3.5x method disagreement" that was actually a population
+mismatch, not a methodological finding. See "Why the panels diverge, and
+why that is the point" below for how this project now reads that spread.
 
 ### Part 2 — longitudinal access and uptake model (`src/access_model.py`)
 
@@ -155,8 +163,12 @@ access-vs-margin trade-off directly.
 
 ## Key findings (from `outputs/results.json`)
 
-**Launch price: $1,049.00/month WAC**, selected from Part 1's conjoint
-method (see reconciliation below for why, over the other two methods).
+**WAC analytical anchor: $1,049.00/month** (parameters.py `LAUNCH_WAC_MONTHLY`,
+carried over from an earlier pooled-panel conjoint estimate; see the
+flagged discrepancy in `outputs/part1_wtp_results.json` — the freshly
+re-run payer-panel-only conjoint now gives a materially different
+revenue-max price, to be reconciled when the launch price selection logic
+itself is revisited). This is a ceiling, not a recommendation regardless.
 
 **The price you set vs. the price you realize:**
 
@@ -232,63 +244,58 @@ premium-narrow strategy's higher unit economics ($760/patient-month vs.
 $564-663 for the other scenarios) are not enough to offset its much lower
 volume.
 
-## The three-method reconciliation
+## Why the panels diverge, and why that is the point
 
-Gabor-Granger recommended $299/month. Van Westendorp recommended an
-acceptable range of $244-395 (OPP $291). The conjoint recommended $1,049 —
-more than 3x the other two. This is a real disagreement, not noise, and the
-reason is visible directly in how each method was built, not a mystery to
-wave away.
+Every method is run independently on both the payer panel and the cash-pay
+panel — there is no pooled, blended, or "reconciled" cross-panel estimate
+anywhere in this project. An earlier version pooled the conjoint across
+both panels while running Gabor-Granger and Van Westendorp on the cash-pay
+panel alone, which produced a $299-vs-$1,049 "3.5x method disagreement"
+that read as a methodological problem. It wasn't one — the three numbers
+were never measuring the same population, so the spread was a design
+artifact of an inconsistent setup, not a finding about pricing methodology.
 
-**Why they disagree.** Gabor-Granger and Van Westendorp were both run on
-the cash-pay panel alone, testing the product in isolation with no
-competitive frame of reference — a respondent is only asked "would you pay
-$X for this," never "would you pay $X for this instead of the alternative
-at $Y." Both methods are also structurally anchored to whatever population
-they're run on: this panel's reservation prices were built from real
-self-pay list prices ($299-499 for Zepbound vials, $349 for Wegovy), so
-naturally the "revenue-maximizing" price both methods find sits in that
-same self-pay neighborhood. The conjoint, by contrast, pooled the cash-pay
-panel WITH simulated payer decision-makers (whose reservation prices are
-anchored to the much higher commercial net-price benchmark), and — more
-importantly — it presented the product competitively alongside real
-incumbents at their real WAC ($1,059.87 Zepbound, $1,349.02 Wegovy). Coverage
-tier came out as the single most important attribute in the conjoint
-(37.9% of relative importance, ahead of price itself at 30.5%) — meaning a
-large share of what drives choice in this panel is "am I covered," a
-consideration Gabor-Granger and Van Westendorp cannot represent at all
-since they never ask about coverage.
+**The correct comparison is two-dimensional: within a panel, and across
+panels — and they behave differently, which is the actual result.**
 
-Worth noting explicitly: the standard textbook caveat about Gabor-Granger is
-that it *overstates* willingness to pay because of anchoring and no-refusal
-bias. Here it produced the *lowest* of the three prices. That's not a
-contradiction — it demonstrates that a method's bias direction is not an
-intrinsic property of the method; it's a property of the method applied to
-a specific population and price ladder. Applied to a self-pay-anchored
-population with no competitive frame, Gabor-Granger's "no-refusal" bias
-just inflates acceptance around whatever price range the population is
-already anchored to — it doesn't manufacture a high price out of nothing.
+*Within a panel*, the three methods diverge by a large but explicable
+margin (roughly 2-3x, in both panels): Gabor-Granger and Van Westendorp
+test the product in isolation with no competitive frame of reference — a
+respondent is only ever asked "would you pay $X for this," never "would
+you pay $X for this instead of the alternative at $Y" — while the conjoint
+is the only method that (a) presents the product competitively against
+real incumbents at their real WAC, and (b) lets coverage tier and efficacy
+trade off against price, rather than testing price alone. Coverage tier
+came out as the single most important conjoint attribute in the payer
+panel (35.7%, ahead of price at 28.5%) and price dominates in the cash-pay
+panel (49.4%) — exactly the asymmetry you'd expect from decision-makers
+who are and are not spending their own money. One more honest factor
+behind the within-panel gap size: Gabor-Granger/Van Westendorp draw on
+each respondent's single reservation-price field, while the conjoint draws
+on a separate, independently-parameterized true-utility model for the same
+synthetic respondents — the two are not jointly calibrated to agree with
+each other, which is a real methodological limitation, not just a
+"textbook caveat."
 
-**Which to weight most heavily, and why.** The conjoint, for setting WAC —
-because it is the only method that includes payer decision-makers (the
-actual gatekeepers of formulary access, who effectively govern most
-realized volume via coverage decisions) and the only method with a
-competitive frame of reference, which is how a real launch price actually
-gets evaluated by the market: against Zepbound and Wegovy's real prices,
-not in a vacuum. Discrete-choice conjoint is also simply the industry-
-standard method for this exact decision in real pricing research;
-Gabor-Granger and Van Westendorp are better suited to quick directional
-checks or category-level intuition than to setting a differentiated
-specialty product's launch list price.
+*Across panels*, the methods should NOT agree, and the model confirms they
+don't: payer-panel numbers run systematically higher than cash-pay-panel
+numbers at every method (Gabor-Granger $599 vs. $299; Van Westendorp
+$481-774 vs. $247-393; conjoint $1,699 vs. $849). That is not noise to
+average away — a real WTP study fields payer and cash-pay research
+separately and does not reconcile across them, because they are different
+buyers answering different questions ("what net price justifies formulary
+placement" vs. "what will I personally pay out of pocket"). This is
+exactly why WAC (a payer-facing list price) and the cash-pay price are two
+separate numbers in this project, not one price reconciled from both.
 
-That does not make Gabor-Granger and Van Westendorp worthless outputs to
-throw away — they answered a different, real question: what should the
-*self-pay* price be? The Van Westendorp acceptable range ($244-395) and the
-self-pay price this project actually set by an entirely separate method (a
-35% ratio to WAC, by analogy to the real Zepbound/Wegovy self-pay-to-WAC
-ratios, landing at $367) fall in the same neighborhood — a convergent
-validation across two unrelated methods and data sources, which is a real
-point of confidence even though neither number informed the other.
+**A discrepancy this restructuring surfaced, flagged rather than hidden:**
+the payer-panel-only conjoint revenue-max price is **$1,699/month**, not
+the $1,049 currently hardcoded as `parameters.LAUNCH_WAC_MONTHLY` (a legacy
+figure from the earlier pooled-panel model). That $1,049 anchor has not yet
+been updated to the freshly-computed payer-panel number — see
+`outputs/part1_wtp_results.json` `by_panel.payer.conjoint.revenue_max_price`
+for the current value, and treat any $1,049 reference elsewhere in this
+project as provisional pending that reconciliation.
 
 ## What this model does not do
 
