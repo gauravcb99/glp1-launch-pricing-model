@@ -1,0 +1,339 @@
+{
+  "conjoint_revenue_max_price_payer_panel": 1699.0,
+  "recommended_launch_price_monthly": 1900.0,
+  "recommended_price_net_revenue_36mo": 51071220.05393107,
+  "recommended_price_patients_ever_on_therapy": 6542,
+  "recommendation_note": "recommended_launch_price_monthly maximizes 36-month NET revenue across the full access+GTN pipeline with volume responding to price via the payer-panel conjoint share curve. This is NOT the same point as conjoint_revenue_max_price_payer_panel, which maximizes a static demand curve at a single point in time with no downstream access/rebate dynamics.",
+  "sweep": [
+    {
+      "price": 700,
+      "uptake_elasticity_multiplier": 1.6516733610401129,
+      "net_revenue_36mo": 37924074.49229827,
+      "gross_sales_36mo": 48884045.29050001,
+      "patients_ever_on_therapy": 7129,
+      "net_to_gross_ratio": 0.7757965664856368,
+      "blended_net_price_per_patient_month_36mo_avg": 392.3410112899542,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: standard commercial tier, moderate UM"
+    },
+    {
+      "price": 750,
+      "uptake_elasticity_multiplier": 1.6170737413657568,
+      "net_revenue_36mo": 38820808.29319222,
+      "gross_sales_36mo": 50380374.88087499,
+      "patients_ever_on_therapy": 7110,
+      "net_to_gross_ratio": 0.7705541767996863,
+      "blended_net_price_per_patient_month_36mo_avg": 403.15296328073924,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: standard commercial tier, moderate UM"
+    },
+    {
+      "price": 800,
+      "uptake_elasticity_multiplier": 1.5825201894774046,
+      "net_revenue_36mo": 39711456.90417881,
+      "gross_sales_36mo": 51839717.940875,
+      "patients_ever_on_therapy": 7105,
+      "net_to_gross_ratio": 0.7660430743367683,
+      "blended_net_price_per_patient_month_36mo_avg": 414.1700934917796,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: standard commercial tier, moderate UM"
+    },
+    {
+      "price": 850,
+      "uptake_elasticity_multiplier": 1.5480421988551278,
+      "net_revenue_36mo": 40488103.74957473,
+      "gross_sales_36mo": 53138932.41512499,
+      "patients_ever_on_therapy": 7102,
+      "net_to_gross_ratio": 0.7619291903209285,
+      "blended_net_price_per_patient_month_36mo_avg": 425.1076599564764,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: standard commercial tier, moderate UM"
+    },
+    {
+      "price": 900,
+      "uptake_elasticity_multiplier": 1.5136690048179857,
+      "net_revenue_36mo": 41180724.90291643,
+      "gross_sales_36mo": 54343250.913624994,
+      "patients_ever_on_therapy": 7075,
+      "net_to_gross_ratio": 0.7577891313195537,
+      "blended_net_price_per_patient_month_36mo_avg": 435.6365693739176,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: specialty tier, near incumbent WAC parity"
+    },
+    {
+      "price": 950,
+      "uptake_elasticity_multiplier": 1.4794294860425687,
+      "net_revenue_36mo": 42048322.88313118,
+      "gross_sales_36mo": 55732814.143,
+      "patients_ever_on_therapy": 7062,
+      "net_to_gross_ratio": 0.7544625824068929,
+      "blended_net_price_per_patient_month_36mo_avg": 446.16918904461005,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: specialty tier, near incumbent WAC parity"
+    },
+    {
+      "price": 1000,
+      "uptake_elasticity_multiplier": 1.4453520686507204,
+      "net_revenue_36mo": 42897829.36945523,
+      "gross_sales_36mo": 57151382.810375005,
+      "patients_ever_on_therapy": 7034,
+      "net_to_gross_ratio": 0.7506000250560474,
+      "blended_net_price_per_patient_month_36mo_avg": 457.4451024180261,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: specialty tier, near incumbent WAC parity"
+    },
+    {
+      "price": 1050,
+      "uptake_elasticity_multiplier": 1.4114646335343288,
+      "net_revenue_36mo": 43517287.46333432,
+      "gross_sales_36mo": 58264635.792124994,
+      "patients_ever_on_therapy": 6999,
+      "net_to_gross_ratio": 0.746890234045127,
+      "blended_net_price_per_patient_month_36mo_avg": 468.028473471008,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: specialty tier, near incumbent WAC parity"
+    },
+    {
+      "price": 1100,
+      "uptake_elasticity_multiplier": 1.377794427545562,
+      "net_revenue_36mo": 44320500.70251275,
+      "gross_sales_36mo": 59565288.079125,
+      "patients_ever_on_therapy": 7004,
+      "net_to_gross_ratio": 0.7440659171099538,
+      "blended_net_price_per_patient_month_36mo_avg": 478.7782294751296,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: specialty tier, near incumbent WAC parity"
+    },
+    {
+      "price": 1150,
+      "uptake_elasticity_multiplier": 1.3443679791343317,
+      "net_revenue_36mo": 45070071.345503345,
+      "gross_sales_36mo": 60820098.95824999,
+      "patients_ever_on_therapy": 7009,
+      "net_to_gross_ratio": 0.7410390992037309,
+      "blended_net_price_per_patient_month_36mo_avg": 489.5887476835368,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1200,
+      "uptake_elasticity_multiplier": 1.311211018961829,
+      "net_revenue_36mo": 45677970.029930145,
+      "gross_sales_36mo": 61827159.003374994,
+      "patients_ever_on_therapy": 6990,
+      "net_to_gross_ratio": 0.738801050642432,
+      "blended_net_price_per_patient_month_36mo_avg": 500.1310606351568,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1250,
+      "uptake_elasticity_multiplier": 1.2783484059607733,
+      "net_revenue_36mo": 46346629.575094044,
+      "gross_sales_36mo": 62980839.187249996,
+      "patients_ever_on_therapy": 6983,
+      "net_to_gross_ratio": 0.7358845987634375,
+      "blended_net_price_per_patient_month_36mo_avg": 510.8811778689585,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1300,
+      "uptake_elasticity_multiplier": 1.2458040592504487,
+      "net_revenue_36mo": 46783482.39044673,
+      "gross_sales_36mo": 63789784.055875,
+      "patients_ever_on_therapy": 6954,
+      "net_to_gross_ratio": 0.7334008585053048,
+      "blended_net_price_per_patient_month_36mo_avg": 521.2818522117367,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1350,
+      "uptake_elasticity_multiplier": 1.213600896248842,
+      "net_revenue_36mo": 47319228.57294001,
+      "gross_sales_36mo": 64735108.745124996,
+      "patients_ever_on_therapy": 6934,
+      "net_to_gross_ratio": 0.7309670052342884,
+      "blended_net_price_per_patient_month_36mo_avg": 531.50950906389,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1400,
+      "uptake_elasticity_multiplier": 1.1817607772562653,
+      "net_revenue_36mo": 47873290.10682324,
+      "gross_sales_36mo": 65705876.796000004,
+      "patients_ever_on_therapy": 6915,
+      "net_to_gross_ratio": 0.7285998215267351,
+      "blended_net_price_per_patient_month_36mo_avg": 542.1540860549392,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1450,
+      "uptake_elasticity_multiplier": 1.150304456715912,
+      "net_revenue_36mo": 48372227.721541196,
+      "gross_sales_36mo": 66593063.13775,
+      "patients_ever_on_therapy": 6884,
+      "net_to_gross_ratio": 0.726385383737066,
+      "blended_net_price_per_patient_month_36mo_avg": 552.7559703527693,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1500,
+      "uptake_elasticity_multiplier": 1.1192515412878472,
+      "net_revenue_36mo": 48844207.34925753,
+      "gross_sales_36mo": 67536833.57512501,
+      "patients_ever_on_therapy": 6837,
+      "net_to_gross_ratio": 0.7232232363237073,
+      "blended_net_price_per_patient_month_36mo_avg": 564.8557608157269,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1550,
+      "uptake_elasticity_multiplier": 1.088620454805074,
+      "net_revenue_36mo": 49315244.727199696,
+      "gross_sales_36mo": 68404992.191625,
+      "patients_ever_on_therapy": 6805,
+      "net_to_gross_ratio": 0.7209304927489998,
+      "blended_net_price_per_patient_month_36mo_avg": 576.1261329376819,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1600,
+      "uptake_elasticity_multiplier": 1.0584284101144368,
+      "net_revenue_36mo": 49593654.809337005,
+      "gross_sales_36mo": 69034276.62225,
+      "patients_ever_on_therapy": 6773,
+      "net_to_gross_ratio": 0.7183917502418325,
+      "blended_net_price_per_patient_month_36mo_avg": 586.9279951872493,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1650,
+      "uptake_elasticity_multiplier": 1.0286913877421489,
+      "net_revenue_36mo": 49976871.91823479,
+      "gross_sales_36mo": 69743740.353125,
+      "patients_ever_on_therapy": 6748,
+      "net_to_gross_ratio": 0.7165786013940888,
+      "blended_net_price_per_patient_month_36mo_avg": 598.8266183976945,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1700,
+      "uptake_elasticity_multiplier": 0.9994241212643888,
+      "net_revenue_36mo": 50060514.773138866,
+      "gross_sales_36mo": 70016622.831875,
+      "patients_ever_on_therapy": 6707,
+      "net_to_gross_ratio": 0.7149804253390649,
+      "blended_net_price_per_patient_month_36mo_avg": 608.4683282867875,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1750,
+      "uptake_elasticity_multiplier": 0.9706400892083893,
+      "net_revenue_36mo": 50301988.1156937,
+      "gross_sales_36mo": 70524086.828125,
+      "patients_ever_on_therapy": 6655,
+      "net_to_gross_ratio": 0.7132596872652206,
+      "blended_net_price_per_patient_month_36mo_avg": 619.5970698490326,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1800,
+      "uptake_elasticity_multiplier": 0.9423515132593071,
+      "net_revenue_36mo": 50647829.95075278,
+      "gross_sales_36mo": 71151767.75975,
+      "patients_ever_on_therapy": 6619,
+      "net_to_gross_ratio": 0.7118281322506208,
+      "blended_net_price_per_patient_month_36mo_avg": 630.3009140781878,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1850,
+      "uptake_elasticity_multiplier": 0.9145693625032907,
+      "net_revenue_36mo": 50725740.676941894,
+      "gross_sales_36mo": 71345510.71325,
+      "patients_ever_on_therapy": 6585,
+      "net_to_gross_ratio": 0.7109871408842732,
+      "blended_net_price_per_patient_month_36mo_avg": 639.8625142154233,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1900,
+      "uptake_elasticity_multiplier": 0.887303363397934,
+      "net_revenue_36mo": 51071220.05393107,
+      "gross_sales_36mo": 72034826.856875,
+      "patients_ever_on_therapy": 6542,
+      "net_to_gross_ratio": 0.7089795628356791,
+      "blended_net_price_per_patient_month_36mo_avg": 651.0034423700583,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 1950,
+      "uptake_elasticity_multiplier": 0.8605620151278368,
+      "net_revenue_36mo": 51045132.076987185,
+      "gross_sales_36mo": 72132041.97362502,
+      "patients_ever_on_therapy": 6473,
+      "net_to_gross_ratio": 0.707662374172795,
+      "blended_net_price_per_patient_month_36mo_avg": 661.6177425988592,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 2000,
+      "uptake_elasticity_multiplier": 0.8343526099754357,
+      "net_revenue_36mo": 51052670.83681623,
+      "gross_sales_36mo": 72259668.000125,
+      "patients_ever_on_therapy": 6419,
+      "net_to_gross_ratio": 0.7065168198216453,
+      "blended_net_price_per_patient_month_36mo_avg": 671.9490218989462,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 2050,
+      "uptake_elasticity_multiplier": 0.808681258315541,
+      "net_revenue_36mo": 50892408.84492742,
+      "gross_sales_36mo": 72264567.01325001,
+      "patients_ever_on_therapy": 6338,
+      "net_to_gross_ratio": 0.704251211186197,
+      "blended_net_price_per_patient_month_36mo_avg": 684.2584818345625,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 2100,
+      "uptake_elasticity_multiplier": 0.7835529178260163,
+      "net_revenue_36mo": 51001441.195696555,
+      "gross_sales_36mo": 72456692.889,
+      "patients_ever_on_therapy": 6292,
+      "net_to_gross_ratio": 0.7038886148699637,
+      "blended_net_price_per_patient_month_36mo_avg": 693.2840507808952,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 2150,
+      "uptake_elasticity_multiplier": 0.7589714264965809,
+      "net_revenue_36mo": 50781747.95199146,
+      "gross_sales_36mo": 72256648.791,
+      "patients_ever_on_therapy": 6234,
+      "net_to_gross_ratio": 0.7027968886140293,
+      "blended_net_price_per_patient_month_36mo_avg": 700.6698486670272,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 2200,
+      "uptake_elasticity_multiplier": 0.734939539012473,
+      "net_revenue_36mo": 50834260.63193524,
+      "gross_sales_36mo": 72460523.91849999,
+      "patients_ever_on_therapy": 6169,
+      "net_to_gross_ratio": 0.7015442048019291,
+      "blended_net_price_per_patient_month_36mo_avg": 711.944492198191,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 2250,
+      "uptake_elasticity_multiplier": 0.7114589660893771,
+      "net_revenue_36mo": 50688246.78687311,
+      "gross_sales_36mo": 72435816.0745,
+      "patients_ever_on_therapy": 6089,
+      "net_to_gross_ratio": 0.699767732784848,
+      "blended_net_price_per_patient_month_36mo_avg": 724.1798838025132,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    },
+    {
+      "price": 2300,
+      "uptake_elasticity_multiplier": 0.6885304163402007,
+      "net_revenue_36mo": 50766979.3260152,
+      "gross_sales_36mo": 72582985.518875,
+      "patients_ever_on_therapy": 6011,
+      "net_to_gross_ratio": 0.69943360641749,
+      "blended_net_price_per_patient_month_36mo_avg": 733.7435044012083,
+      "implied_formulary_tier_label": "ASSUMPTION-LABEL ONLY: premium tier, above incumbent WAC"
+    }
+  ]
+}

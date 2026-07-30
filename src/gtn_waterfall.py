@@ -107,7 +107,13 @@ def compute_monthly_waterfall(joint_mix: pd.DataFrame) -> pd.DataFrame:
         month = int(r["month"])
         years_elapsed = (month - 1) // 12
         wac = p.LAUNCH_WAC_MONTHLY * (1 + p.ANNUAL_WAC_INCREASE_ASSUMPTION) ** years_elapsed
-        cash_price = wac * p.CASH_PAY_TO_WAC_RATIO
+        # Cash price grows from its OWN anchor (LAUNCH_CASH_PAY_MONTHLY), not
+        # from the WAC value above — WAC and the cash-pay price are two
+        # independently-set numbers (Fix 1), so overriding LAUNCH_WAC_MONTHLY
+        # for a price-optimization sweep must not silently drag the cash
+        # price along with it. Same assumed annual growth trend applies to
+        # both since no separately-sourced cash-price growth rate exists.
+        cash_price = p.LAUNCH_CASH_PAY_MONTHLY * (1 + p.ANNUAL_WAC_INCREASE_ASSUMPTION) ** years_elapsed
 
         amp = compute_amp(wac)
         best_price = compute_best_price(wac)

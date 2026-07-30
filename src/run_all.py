@@ -2,14 +2,26 @@
 Single entry point: runs the full pipeline end to end and writes the
 consolidated outputs/results.json and outputs/RESULTS.md.
 
-    Part 1 (wtp_research.py)   -> outputs/part1_wtp_results.json
-    Part 2 (access_model.py)   -> outputs/part2_access_results.json
-    Part 3 (gtn_waterfall.py)  -> outputs/part3_gtn_results.json
-    Part 4 (monte_carlo.py)    -> outputs/part4_montecarlo_results.json
-    consolidation (this file)  -> outputs/results.json, outputs/RESULTS.md
+    Part 1 (wtp_research.py)        -> outputs/part1_wtp_results.json
+    Part 2 (access_model.py)        -> outputs/part2_access_results.json
+    Part 3 (gtn_waterfall.py)       -> outputs/part3_gtn_results.json
+    Part 4 (monte_carlo.py)         -> outputs/part4_montecarlo_results.json
+    Part 5 (price_optimization.py)  -> outputs/part5_price_optimization.json
+    consolidation (this file)       -> outputs/results.json, outputs/RESULTS.md
 
-Every number in outputs/RESULTS.md is read back from the four part-level
+Every number in outputs/RESULTS.md is read back from the five part-level
 JSON files those scripts wrote — nothing here is hand-transcribed.
+
+NOTE ON Part 5 and the Part 2-4 base case: Part 5's price-optimization
+sweep is an ADDITIVE analysis run alongside the existing pipeline, not a
+replacement for it. parameters.LAUNCH_WAC_MONTHLY (the price Parts 2-4's
+base case, Monte Carlo, and scenario comparison actually run on) is left
+unchanged here per Fix 2(a)'s explicit instruction to "keep $1,049 as the
+analytical anchor" — only the LABELING is corrected (it is reported as a
+legacy pooled-model figure, not the payer-panel conjoint ceiling, which is
+a different, larger number — see Part 1 Fix 1) and Part 5's recommended
+price is reported alongside as a separate finding, not fed back into the
+base case.
 
 Run: `python src/run_all.py` from the project root. Takes several minutes,
 dominated by Part 4's 2,500-iteration Monte Carlo.
@@ -52,6 +64,12 @@ def run_pipeline():
     from src import monte_carlo
     monte_carlo.main()
 
+    print("\n" + "=" * 70)
+    print("PART 5 — Price-optimization sweep")
+    print("=" * 70)
+    from src import price_optimization
+    price_optimization.main()
+
 
 def load(name):
     with open(OUTPUTS / name) as f:
@@ -63,16 +81,18 @@ def assemble_results_json():
     part2 = load("part2_access_results.json")
     part3 = load("part3_gtn_results.json")
     part4 = load("part4_montecarlo_results.json")
+    part5 = load("part5_price_optimization.json")
 
     results = {
         "project": "Hypothetical next-generation GLP-1 obesity therapeutic — launch pricing case",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "master_random_seed": p.RANDOM_SEED,
         "note": (
-            "Every field below is read back from outputs/part{1..4}_*.json, "
+            "Every field below is read back from outputs/part{1..5}_*.json, "
             "which are themselves written directly by src/wtp_research.py, "
-            "src/access_model.py, src/gtn_waterfall.py, and src/monte_carlo.py. "
-            "Nothing in this file or in RESULTS.md is hand-transcribed."
+            "src/access_model.py, src/gtn_waterfall.py, src/monte_carlo.py, "
+            "and src/price_optimization.py. Nothing in this file or in "
+            "RESULTS.md is hand-transcribed."
         ),
         "part1_wtp_research": {
             "source_file": "outputs/part1_wtp_results.json",
@@ -80,14 +100,24 @@ def assemble_results_json():
             "panel_sizes": part1["panel_sizes"],
             "by_panel": part1["by_panel"],
             "methodology_note": part1["note_on_methodology"],
-            "selected_launch_price_monthly": p.LAUNCH_WAC_MONTHLY,
-            "selected_launch_price_rationale": (
-                "WAC should be anchored to the payer panel, not the cash-pay panel, "
-                "because WAC is a payer-facing number by definition — cash-pay "
-                "reservation prices were never candidates for it. (This explains "
-                "WHICH panel; it does not by itself justify the specific dollar "
-                "figure currently hardcoded as LAUNCH_WAC_MONTHLY — see the "
-                "discrepancy note above if one is shown.)"
+            "conjoint_revenue_max_price_payer_panel": part1["by_panel"]["payer"]["conjoint"]["revenue_max_price"],
+            "conjoint_revenue_max_price_note": (
+                "This is a CEILING on what a static demand curve supports at a "
+                "single point in time, not a launch-price recommendation — see "
+                "part5_price_optimization.recommended_launch_price_monthly for "
+                "the price that maximizes net revenue once volume is allowed to "
+                "respond to price across the full access+GTN pipeline."
+            ),
+            "base_pipeline_price_monthly": p.LAUNCH_WAC_MONTHLY,
+            "base_pipeline_price_note": (
+                "This is the price Parts 2-4's base case, Monte Carlo, and "
+                "scenario comparison actually run on — a legacy figure from an "
+                "earlier pooled-panel conjoint model (see Fix 1), NOT equal to "
+                "conjoint_revenue_max_price_payer_panel above or to "
+                "part5_price_optimization.recommended_launch_price_monthly. Left "
+                "unchanged per Fix 2(a) ('keep $1,049 as the analytical anchor'); "
+                "Part 5's recommended price is reported alongside as an additive "
+                "finding, not fed back into the base pipeline."
             ),
         },
         "part2_access_model": {
@@ -123,6 +153,15 @@ def assemble_results_json():
             "tornado_ranking": part4["tornado_ranking"],
             "tornado_r_squared": part4["tornado_r_squared"],
             "scenario_comparison": part4["scenario_comparison"],
+        },
+        "part5_price_optimization": {
+            "source_file": "outputs/part5_price_optimization.json",
+            "conjoint_revenue_max_price_payer_panel": part5["conjoint_revenue_max_price_payer_panel"],
+            "recommended_launch_price_monthly": part5["recommended_launch_price_monthly"],
+            "recommended_price_net_revenue_36mo": part5["recommended_price_net_revenue_36mo"],
+            "recommended_price_patients_ever_on_therapy": part5["recommended_price_patients_ever_on_therapy"],
+            "recommendation_note": part5["recommendation_note"],
+            "sweep": part5["sweep"],
         },
         "cross_part_synthesis": {
             "description": "The price-you-set-vs-price-you-realize chain, each figure traceable to its source part.",
@@ -169,6 +208,7 @@ def write_results_md(r):
     part2 = r["part2_access_model"]
     part3 = r["part3_gtn_waterfall"]
     part4 = r["part4_monte_carlo"]
+    part5 = r["part5_price_optimization"]
     xp = r["cross_part_synthesis"]
 
     lines = []
@@ -176,7 +216,7 @@ def write_results_md(r):
     lines.append("")
     lines.append(f"Generated {r['generated_at_utc']} | master random seed `{r['master_random_seed']}`")
     lines.append("")
-    lines.append("Every figure below is machine-written from `outputs/part{1..4}_*.json` — see `outputs/results.json` for the full machine-readable version this file is rendered from.")
+    lines.append("Every figure below is machine-written from `outputs/part{1..5}_*.json` — see `outputs/results.json` for the full machine-readable version this file is rendered from.")
     lines.append("")
 
     lines.append("## Part 1 — Willingness-to-pay research, by panel")
@@ -208,18 +248,12 @@ def write_results_md(r):
         f"{fmt_money(cash['conjoint']['revenue_max_price'])}/mo |"
     )
     lines.append("")
-    _payer_conjoint_max = payer["conjoint"]["revenue_max_price"]
-    _anchor = part1["selected_launch_price_monthly"]
-    if abs(_anchor - _payer_conjoint_max) > 1.0:
-        lines.append(
-            f"**WAC analytical anchor in use: {fmt_money(_anchor)}/month** — NOTE: this is a "
-            f"legacy figure from an earlier pooled-panel conjoint model and does NOT match the "
-            f"freshly re-run payer-panel-only conjoint revenue-max shown in the table above "
-            f"({fmt_money(_payer_conjoint_max)}/month). This discrepancy is flagged, not resolved, "
-            f"pending the launch-price-selection rework. {part1['selected_launch_price_rationale']}"
-        )
-    else:
-        lines.append(f"**WAC analytical anchor: {fmt_money(_anchor)}/month** (payer-panel conjoint revenue-max). {part1['selected_launch_price_rationale']}")
+    lines.append(
+        f"**Conjoint revenue-max price (payer panel): {fmt_money(part1['conjoint_revenue_max_price_payer_panel'])}/month.** "
+        f"{part1['conjoint_revenue_max_price_note']}"
+    )
+    lines.append("")
+    lines.append(f"Base pipeline price: {fmt_money(part1['base_pipeline_price_monthly'])}/month. {part1['base_pipeline_price_note']}")
     lines.append("")
     lines.append("Conjoint attribute importance, payer panel: " + ", ".join(f"{k} {v}%" for k, v in payer["conjoint"]["attribute_importance_pct"].items()))
     lines.append("")
@@ -311,6 +345,55 @@ def write_results_md(r):
     lines.append("|---|---|---|")
     for row in part4["scenario_comparison"]:
         lines.append(f"| {row['scenario'].replace('_', ' ').title()} | {fmt_money(row['net_revenue_36mo'], True)} | {row['patients_ever_on_therapy']:,} |")
+    lines.append("")
+
+    lines.append("## Part 5 — Price optimization: ceiling vs. recommendation")
+    lines.append("")
+    lines.append(
+        "The conjoint revenue-max price is a CEILING on what a static demand curve "
+        "supports at a single point in time — it assumes a fixed pool of patients "
+        "and asks only which price extracts the most value from them. It is not a "
+        "launch-price recommendation. This sweep runs the full access + GTN "
+        "pipeline across a range of launch prices, letting volume respond to price "
+        "via the payer panel's own conjoint share-of-preference curve (real, "
+        "already-sourced data from Part 1 — not a fabricated elasticity), to find "
+        "where 36-month NET revenue actually peaks."
+    )
+    lines.append("")
+    lines.append(
+        f"- Conjoint revenue-max price (payer panel, static ceiling): "
+        f"{fmt_money(part5['conjoint_revenue_max_price_payer_panel'])}/month"
+    )
+    lines.append(
+        f"- **Recommended launch price (full-pipeline net-revenue max): "
+        f"{fmt_money(part5['recommended_launch_price_monthly'])}/month**"
+    )
+    lines.append(
+        f"- At the recommended price: {fmt_money(part5['recommended_price_net_revenue_36mo'], True)} "
+        f"net revenue, {part5['recommended_price_patients_ever_on_therapy']:,} patients ever on therapy"
+    )
+    lines.append("")
+    lines.append("| Launch price | Net revenue (36mo) | Patients ever on therapy | Net-to-gross |")
+    lines.append("|---|---|---|---|")
+    sample_prices = sorted(set([700, 900, 1100, 1300, 1500, 1699, 1900, 2100, 2300]))
+    sweep_by_price = {row["price"]: row for row in part5["sweep"]}
+    for target in sample_prices:
+        closest = min(sweep_by_price.keys(), key=lambda x: abs(x - target))
+        row = sweep_by_price[closest]
+        marker = " *(ceiling)*" if abs(closest - part5["conjoint_revenue_max_price_payer_panel"]) < 26 else (
+            " *(recommended)*" if abs(closest - part5["recommended_launch_price_monthly"]) < 26 else ""
+        )
+        ntg = row["net_to_gross_ratio"]
+        ntg_str = f"{ntg:.1%}" if ntg is not None else "n/a"
+        lines.append(f"| {fmt_money(row['price'])}{marker} | {fmt_money(row['net_revenue_36mo'], True)} | {row['patients_ever_on_therapy']:,} | {ntg_str} |")
+    lines.append("")
+    lines.append(
+        "(Full 33-point sweep in `outputs/part5_price_optimization.json`; figures "
+        "`price_optimization_frontier.png` and `price_optimization_curve.png` show "
+        "the complete curve — net revenue is a shallow, genuinely interior maximum "
+        "near the recommended price, verified by extending the sweep well beyond "
+        "it and confirming a real decline, not a truncated boundary artifact.)"
+    )
     lines.append("")
 
     lines.append("## Cross-part synthesis — the price you set vs. the price you realize")

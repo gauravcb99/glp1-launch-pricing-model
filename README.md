@@ -67,10 +67,11 @@ identical outputs, verified in `tests/test_reproducibility.py`.
 ```
 parameters.py           every assumption, every one sourced or flagged ASSUMPTION
 src/
-  wtp_research.py        Part 1: Gabor-Granger, Van Westendorp, conjoint
-  access_model.py        Part 2: longitudinal cohort, PA, persistence
+  wtp_research.py         Part 1: Gabor-Granger, Van Westendorp, conjoint, by panel
+  access_model.py         Part 2: longitudinal cohort, PA, persistence
   gtn_waterfall.py        Part 3: gross-to-net bridge incl. statutory layers
   monte_carlo.py          Part 4: simulation and sensitivity
+  price_optimization.py   Part 5: launch-price sweep, ceiling vs. recommendation
   run_all.py              single entry point, end to end
   style.py                shared chart styling (validated colorblind-safe palette)
 tests/
@@ -79,8 +80,10 @@ tests/
 outputs/
   results.json             every headline figure, machine-written
   RESULTS.md               human-readable summary
-  part{1..4}_*.json        each part's full detailed output
-  figures/                 all 13 figures
+  DEFENSIBLE_CLAIMS.md     every claim this project supports, with its exact source
+  HARD_QUESTIONS.md        the ten hardest questions a reviewer would ask, answered
+  part{1..5}_*.json        each part's full detailed output
+  figures/                 all figures
 ```
 
 ## Methodology by module
@@ -161,14 +164,40 @@ one-at-a-time sweep. A separate, deterministic four-scenario comparison
 (base / aggressive access / premium narrow / cash-pay-forward) shows the
 access-vs-margin trade-off directly.
 
+### Part 5 — Price optimization (`src/price_optimization.py`)
+
+Sweeps launch price across a documented range (bounded so it never exceeds
+the range Part 1's conjoint share curve actually covers, after an earlier
+version of this sweep quietly relied on `np.interp`'s flat extrapolation
+past that range and reintroduced a demand-blind, always-rises-with-price
+artifact — fixed by adding an explicit bound check, not just widening the
+number). Runs the full Part 2 + Part 3 pipeline once per price point with a
+fixed seed (isolating the price effect from simulation noise), scaling
+Part 2's monthly uptake ceiling by the payer panel's own conjoint
+share-of-preference ratio at each test price vs. a reference price — real,
+already-sourced Part 1 data used as the sweep's only price-response
+mechanism, not a fabricated elasticity. Cash price is held fixed throughout
+(decoupled from the swept WAC in `gtn_waterfall.py`, since Fix 1
+established WAC and the cash-pay price as independent decisions). Outputs
+the efficient frontier (net revenue vs. patients treated) and the launch
+price that maximizes 36-month net revenue, distinct from the conjoint's
+static revenue-max ceiling.
+
 ## Key findings (from `outputs/results.json`)
 
-**WAC analytical anchor: $1,049.00/month** (parameters.py `LAUNCH_WAC_MONTHLY`,
-carried over from an earlier pooled-panel conjoint estimate; see the
-flagged discrepancy in `outputs/part1_wtp_results.json` — the freshly
-re-run payer-panel-only conjoint now gives a materially different
-revenue-max price, to be reconciled when the launch price selection logic
-itself is revisited). This is a ceiling, not a recommendation regardless.
+**Three different prices, three different jobs — do not conflate them:**
+
+| Price | Value | What it is |
+|---|---|---|
+| Conjoint revenue-max (payer panel) | $1,699/mo | A CEILING — what a static demand curve supports for a fixed patient pool at one point in time |
+| Recommended launch price | $1,900/mo | Maximizes 36-month NET revenue once volume is allowed to respond to price (Part 5 sweep) |
+| Base pipeline price | $1,049/mo | The legacy figure Parts 2-4's base case, Monte Carlo, and scenario comparison actually run on (an earlier pooled-panel estimate, kept unchanged per this project's fix log rather than silently swapped in) |
+
+The base pipeline price was deliberately NOT updated to either newer figure
+when Part 1 and Part 5 were added — see `outputs/results.json`,
+`part1_wtp_research.base_pipeline_price_note`, for why, and treat every
+Part 2-4 dollar figure elsewhere in this README as computed at $1,049,
+not at the recommended $1,900.
 
 **The price you set vs. the price you realize:**
 
@@ -244,6 +273,22 @@ premium-narrow strategy's higher unit economics ($760/patient-month vs.
 $564-663 for the other scenarios) are not enough to offset its much lower
 volume.
 
+**Price optimization confirms the same pattern quantitatively.** Sweeping
+launch price from $700-$2,300/month, with volume responding to price via
+the payer panel's own conjoint share-of-preference curve (real data from
+Part 1, not a fabricated elasticity — see `src/price_optimization.py`),
+36-month net revenue peaks at **$1,900/month ($51.1M, 6,542 patients)** —
+*above*, not below, the $1,699 conjoint ceiling. This is not the
+"aggressive access wins" story repeating itself: because Part 2's access
+model doesn't otherwise vary coverage/PA behavior by price, the only
+volume response modeled here is the payer segment's own preference decay,
+which is gentle enough that a higher price still nets more revenue right
+up to about $1,900 before the volume loss catches up. The revenue curve
+was checked well past this point (through $2,300) to confirm a genuine
+decline, not a truncated sweep — this project made exactly that mistake
+once already during this fix (see Fix 1's price-sweep bug) and re-verified
+directly here rather than assume it was fixed elsewhere.
+
 ## Why the panels diverge, and why that is the point
 
 Every method is run independently on both the payer panel and the cash-pay
@@ -258,24 +303,32 @@ artifact of an inconsistent setup, not a finding about pricing methodology.
 **The correct comparison is two-dimensional: within a panel, and across
 panels — and they behave differently, which is the actual result.**
 
-*Within a panel*, the three methods diverge by a large but explicable
-margin (roughly 2-3x, in both panels): Gabor-Granger and Van Westendorp
-test the product in isolation with no competitive frame of reference — a
-respondent is only ever asked "would you pay $X for this," never "would
-you pay $X for this instead of the alternative at $Y" — while the conjoint
-is the only method that (a) presents the product competitively against
-real incumbents at their real WAC, and (b) lets coverage tier and efficacy
-trade off against price, rather than testing price alone. Coverage tier
-came out as the single most important conjoint attribute in the payer
-panel (35.7%, ahead of price at 28.5%) and price dominates in the cash-pay
-panel (49.4%) — exactly the asymmetry you'd expect from decision-makers
-who are and are not spending their own money. One more honest factor
-behind the within-panel gap size: Gabor-Granger/Van Westendorp draw on
-each respondent's single reservation-price field, while the conjoint draws
-on a separate, independently-parameterized true-utility model for the same
-synthetic respondents — the two are not jointly calibrated to agree with
-each other, which is a real methodological limitation, not just a
-"textbook caveat."
+*Within a panel*, the three methods diverge by a large margin (roughly
+2-3x, in both panels), and TWO separate factors drive it — one about what
+the methods measure, one about how this project built them, and neither
+should be read as softening the other:
+
+1. **Methodological**: Gabor-Granger and Van Westendorp test the product in
+   isolation with no competitive frame of reference — a respondent is only
+   ever asked "would you pay $X for this," never "would you pay $X for
+   this instead of the alternative at $Y" — while the conjoint is the only
+   method that presents the product competitively against real incumbents
+   at their real WAC and lets coverage tier and efficacy trade off against
+   price. Coverage tier came out as the single most important conjoint
+   attribute in the payer panel (35.7%, ahead of price at 28.5%) and price
+   dominates in the cash-pay panel (49.4%) — the asymmetry you'd expect
+   from decision-makers who are and are not spending their own money.
+2. **A modeling limitation, stated plainly, not softened into a "textbook
+   caveat"**: Gabor-Granger and Van Westendorp draw each respondent's
+   answers from a single reservation-price field; the conjoint draws its
+   answers from a SEPARATE, independently-parameterized true-utility model
+   for the same synthetic respondents. These two data-generating
+   mechanisms were never jointly calibrated to agree with each other. Some
+   share of the within-panel gap is therefore an artifact of this
+   project's construction, not solely a property of how the three methods
+   would behave on a single shared underlying population. This is a real
+   limitation of this specific implementation, not a restatement of the
+   standard Gabor-Granger/Van Westendorp critique.
 
 *Across panels*, the methods should NOT agree, and the model confirms they
 don't: payer-panel numbers run systematically higher than cash-pay-panel

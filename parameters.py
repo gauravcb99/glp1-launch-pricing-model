@@ -929,3 +929,51 @@ SCENARIOS = {
 # base-case estimate we'd otherwise quote?" Computed and logged in
 # monte_carlo.py's output alongside the underlying dollar figure.
 NET_REVENUE_THRESHOLD_SOURCE = "part3_base_case"
+
+# ===========================================================================
+# FIX 2 — Price-optimization sweep
+# ===========================================================================
+# The conjoint revenue-max price is a ceiling on what the STATIC demand
+# curve supports at a single point in time, not a launch-price
+# recommendation — the model's own scenario comparison (Part 4) already
+# shows a lower-price, broader-access posture beating the revenue-max
+# price on total 36-month net revenue. This section runs the full
+# access + GTN pipeline across a range of launch prices to find where
+# net revenue actually peaks once volume, not just unit price, is
+# allowed to respond.
+
+# Reference/pivot price for the price-elasticity adjustment below: the
+# PAYER-PANEL conjoint revenue-max price from Part 1 (Fix 1's
+# restructuring), NOT the legacy $1,049 LAUNCH_WAC_MONTHLY anchor, which
+# Fix 1 showed is stale relative to the freshly re-run payer-only model.
+# See outputs/part1_wtp_results.json, by_panel.payer.conjoint.revenue_max_price.
+PRICE_OPTIMIZATION_REFERENCE_PRICE = 1699.0
+
+# Sweep range: wide enough to bracket the payer-panel conjoint ceiling
+# (the conjoint share-of-preference curve turns over near $1,699-1,720,
+# verified directly rather than assumed — see Fix 1 discussion) on both
+# sides, so the efficient frontier can show whether the full-pipeline
+# net-revenue optimum sits above, at, or below that static-demand ceiling.
+# Upper bound held safely below $2,549 -- the top of Part 1's payer
+# conjoint share-of-preference curve (NEXTGEN_PRICE_SWEEP). Diagnostic
+# checks confirmed np.interp silently flattens beyond that curve's range
+# (returning a constant elasticity multiplier), which would quietly
+# reintroduce a demand-blind, monotonically-increasing-in-price artifact
+# for any test price past it — this sweep must stay inside the range the
+# elasticity data actually covers.
+PRICE_OPTIMIZATION_SWEEP = list(range(700, 2350, 50))
+
+# ASSUMPTION, WHY THIS EXISTS: Part 2's access model does not otherwise
+# make uptake a function of price at all — the eligible cohort converts
+# to "prescribed" at a fixed monthly rate regardless of WAC. Sweeping
+# price against that would make net revenue rise monotonically with
+# price forever (volume never responds), which is not a genuine
+# efficient frontier, just an artifact of a demand-blind pipeline. Rather
+# than invent a new, unsourced price-elasticity parameter, the monthly
+# uptake ceiling is scaled by the ratio of the PAYER PANEL's own conjoint
+# share-of-preference at the test price vs. at the reference price above
+# — real, already-computed, already-sourced data from this project's own
+# Part 1, not a fabricated elasticity. The clipping bounds themselves are
+# analyst judgment, preventing implausible extremes at the sweep's ends.
+PRICE_ELASTICITY_UPTAKE_MULT_MIN = 0.2
+PRICE_ELASTICITY_UPTAKE_MULT_MAX = 3.0
