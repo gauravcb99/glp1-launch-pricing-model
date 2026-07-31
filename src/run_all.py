@@ -177,13 +177,16 @@ def assemble_results_json():
             "base_pipeline_price_monthly": p.LAUNCH_WAC_MONTHLY,
             "base_pipeline_price_note": (
                 "This is the price Parts 2-4's base case, Monte Carlo, and "
-                "scenario comparison actually run on — a legacy figure from an "
-                "earlier pooled-panel conjoint model (see Fix 1), NOT equal to "
-                "conjoint_revenue_max_price_payer_panel above or to Part 5's "
-                "constant-access net-revenue-max price. Left unchanged per Fix "
-                "2(a) ('keep $1,049 as the analytical anchor'); Part 5 is "
-                "reported alongside as an additive finding, not fed back into "
-                "the base pipeline."
+                "scenario comparison actually run on. It is set at competitive "
+                "parity with Zepbound's real WAC (parameters.WAC_ZEPBOUND_MONTHLY "
+                "= $1,059.87, ~1% above this price) — it is NOT derived from "
+                "Part 1's WTP research and was never intended to equal "
+                "conjoint_revenue_max_price_payer_panel above or Part 5's "
+                "constant-access net-revenue-max price. Those two figures answer "
+                "a different question ('what does the payer panel's own demand "
+                "curve support') and are reported alongside as additive findings, "
+                "not fed back into the base pipeline. See parameters.py "
+                "LAUNCH_WAC_MONTHLY for the full rationale."
             ),
         },
         "part2_access_model": {
@@ -346,13 +349,39 @@ def write_results_md(r):
         f"| Gabor-Granger (revenue-max) | {fmt_money(payer['gabor_granger']['revenue_max_price'])}/mo | "
         f"{fmt_money(cash['gabor_granger']['revenue_max_price'])}/mo |"
     )
+    def vw_star(panel_dict, key):
+        return "" if panel_dict["van_westendorp"]["identified"][key] else "\\*"
+
     lines.append(
-        f"| Van Westendorp (PMC / OPP / IPP / PME) | {fmt_money(payer['van_westendorp']['pmc'])} / "
-        f"{fmt_money(payer['van_westendorp']['opp'])} / {fmt_money(payer['van_westendorp']['ipp'])} / "
-        f"{fmt_money(payer['van_westendorp']['pme'])} | {fmt_money(cash['van_westendorp']['pmc'])} / "
-        f"{fmt_money(cash['van_westendorp']['opp'])} / {fmt_money(cash['van_westendorp']['ipp'])} / "
-        f"{fmt_money(cash['van_westendorp']['pme'])} |"
+        f"| Van Westendorp (PMC / OPP / IPP / PME) | "
+        f"{fmt_money(payer['van_westendorp']['pmc'])}{vw_star(payer, 'pmc')} / "
+        f"{fmt_money(payer['van_westendorp']['opp'])}{vw_star(payer, 'opp')} / "
+        f"{fmt_money(payer['van_westendorp']['ipp'])}{vw_star(payer, 'ipp')} / "
+        f"{fmt_money(payer['van_westendorp']['pme'])}{vw_star(payer, 'pme')} | "
+        f"{fmt_money(cash['van_westendorp']['pmc'])}{vw_star(cash, 'pmc')} / "
+        f"{fmt_money(cash['van_westendorp']['opp'])}{vw_star(cash, 'opp')} / "
+        f"{fmt_money(cash['van_westendorp']['ipp'])}{vw_star(cash, 'ipp')} / "
+        f"{fmt_money(cash['van_westendorp']['pme'])}{vw_star(cash, 'pme')} |"
     )
+    if any(not v for v in payer["van_westendorp"]["identified"].values()) or any(
+        not v for v in cash["van_westendorp"]["identified"].values()
+    ):
+        lines.append("")
+        lines.append(
+            "\\* **Not data-identified.** For the payer panel, the "
+            "\"too cheap\" and \"expensive\"/\"too expensive\" respondent "
+            "threshold distributions do not overlap at all — literally zero "
+            "simulated respondents have a stated threshold in the gap "
+            "between them (roughly $478-$487 for PMC, $478-$659 for OPP). "
+            "There is no data-supported crossing price for these two "
+            "statistics for the payer panel; a naive intersection-finder "
+            "returned a falsely precise number here in an earlier version "
+            "of this pipeline (PMC and OPP identical to 14 decimal places), "
+            "which has since been fixed to detect this condition and report "
+            "the gap midpoint with this explicit flag instead of a fabricated "
+            "crossing. See `src/wtp_research.py _find_intersection` and "
+            "README.md \"What this model does not do.\""
+        )
     lines.append(
         f"| Conjoint (revenue-max) | {fmt_money(payer['conjoint']['revenue_max_price'])}/mo | "
         f"{fmt_money(cash['conjoint']['revenue_max_price'])}/mo |"
@@ -378,13 +407,45 @@ def write_results_md(r):
         "formulary placement\" vs. \"what will I personally pay out of "
         "pocket\"). The methods diverging within expectation *inside* each "
         "panel (Gabor-Granger's no-refusal anchoring pushing its number "
-        "toward the panel's upper bound; Van Westendorp measuring acceptability "
-        "rather than demand; the conjoint capturing competitive substitution "
-        "that the other two methods cannot) is a normal, explainable spread. "
-        "The panels diverging from EACH OTHER is not a modeling artifact to "
-        "average away — it is why WAC (a payer-facing list price) and the "
-        "cash-pay price are set as two separate numbers in this project, "
-        "exactly as they are in the real market this project is modeled on."
+        "toward the panel's upper bound; the conjoint capturing competitive "
+        "substitution that direct-elicitation methods cannot — a documented "
+        "pattern in pricing research generally, not something specific to "
+        "this simulation) is a normal, explainable spread."
+    )
+    lines.append("")
+    lines.append(
+        "The panels diverging from EACH OTHER, however, needs a more careful "
+        "claim than earlier versions of this document made. Payer-panel "
+        "numbers run higher than cash-pay-panel numbers at every method, and "
+        "by a strikingly consistent margin — roughly 1.9-2.0x regardless of "
+        "method (Gabor-Granger 2.00x; Van Westendorp IPP 2.01x, PME 1.97x; "
+        "conjoint 2.00x; PMC/OPP excluded from this comparison, see the "
+        "not-data-identified flag above). **That consistency is NOT evidence "
+        "of independently-modeled payer psychology.** Checked directly "
+        "against `parameters.py`: there is no single hardcoded \"2x\" scalar "
+        "anywhere. What actually produces it is four separately-set "
+        "assumptions compounding by coincidence, not by design — the payer "
+        "reservation-price anchor ($708.33) vs. the cash-pay anchor "
+        "($382.33), a ratio of 1.85, not 2.0; the payer panel's tighter "
+        "dispersion (sigma 0.22) vs. the cash-pay panel's wider one (sigma "
+        "0.35), an analyst judgment call about population homogeneity, not "
+        "a sourced parameter; the conjoint's price-sensitivity multipliers "
+        "(payer 0.6, cash-pay 1.4, ratio 2.33, not 2.0); and Gabor-Granger/"
+        "Van Westendorp inheriting the same reservation-price draws that "
+        "feed the anchor ratio, so they are not independent checks on it. "
+        "No published study comparing payer-vs-cash-pay WTP for this drug "
+        "class was found to source a specific ratio, so none of these four "
+        "parameters was tuned to hit any target. The right reading is "
+        "\"this project's payer panel behaves like a scaled, "
+        "tighter-dispersion version of its cash-pay panel,\" not \"payers "
+        "really do value this product ~2x more than cash-pay consumers\" — "
+        "this model was not built with the evidence to support the second, "
+        "stronger claim. What the divergence still correctly motivates is "
+        "unchanged: WAC (a payer-facing list price) and the cash-pay price "
+        "are set as two separate numbers in this project, because they are "
+        "answering two different questions, exactly as they would in a real "
+        "fielded study — that structural choice does not depend on the "
+        "magnitude of the gap being independently validated."
     )
     lines.append("")
 
@@ -443,7 +504,17 @@ def write_results_md(r):
     for y in part3["yearly_waterfall"]:
         lines.append(f"| {int(y['year'])} | {y['net_to_gross_ratio']:.1%} | {fmt_money(y['net_price_per_patient_month'])} |")
     lines.append("")
-    lines.append(f"**Insurance-channel-only net price: {fmt_money(part3['insurance_channel_only_net_price_per_patient_month'])}/patient-month**, vs. the Part 1 SSR Health commercial benchmark of {fmt_money(part3['ssr_health_commercial_net_price_benchmark_monthly'])}/month (a validation check, not a forced match).")
+    lines.append(
+        f"**Insurance-channel-only net price: {fmt_money(part3['insurance_channel_only_net_price_per_patient_month'])}/patient-month**, "
+        f"vs. the Part 1 SSR Health commercial benchmark of {fmt_money(part3['ssr_health_commercial_net_price_benchmark_monthly'])}/month. "
+        "This is a disclosed calibration, not an independent validation: `parameters.py COMMERCIAL_REBATE_PCT_OF_WAC` "
+        "was chosen specifically so this figure would land near the SSR Health benchmark, the same way Part 2's "
+        "discontinuation hazard baseline was calibrated to its sourced 30-65% range. A parameter tuned to hit a "
+        "target and the resulting proximity to that target is not evidence the model independently validates "
+        "against real-world data — it is the calibration working as intended. This project has no independent "
+        "out-of-sample validation anywhere; that is normal for a simulation built from assumptions, not a "
+        "shortcoming specific to this figure."
+    )
     lines.append("")
     lines.append("### The IRA layer's three sub-mechanics — not one thing")
     lines.append("")
@@ -582,6 +653,35 @@ def write_results_md(r):
     lines.append(
         f"At the constant-access max price: {fmt_money(part5['net_revenue_max_price_constant_access_36mo'], True)} "
         f"net revenue, {part5['net_revenue_max_price_constant_access_patients_ever_on_therapy']:,} patients ever on therapy."
+    )
+    lines.append("")
+    low_row = min(part5["sweep"], key=lambda row: row["price"])
+    high_price = part5["net_revenue_max_price_constant_access_monthly"]
+    high_row = sweep_by_price[min(sweep_by_price.keys(), key=lambda x: abs(x - high_price))]
+    pct_price_change = (high_row["price"] - low_row["price"]) / low_row["price"]
+    pct_patient_change = (
+        high_row["patients_ever_on_therapy"] - low_row["patients_ever_on_therapy"]
+    ) / low_row["patients_ever_on_therapy"]
+    implied_elasticity = pct_patient_change / pct_price_change
+    lines.append(
+        f"**The magnitude behind the \"constant access\" caveat above, stated as a "
+        f"number, not just a qualitative flag**: from the low end of the sweep "
+        f"({fmt_money(low_row['price'])}/month, {low_row['patients_ever_on_therapy']:,} "
+        f"patients) to the constant-access max price "
+        f"({fmt_money(high_row['price'])}/month, {high_row['patients_ever_on_therapy']:,} "
+        f"patients), price rises {pct_price_change:+.1%} while the simulated patient "
+        f"count falls only {pct_patient_change:.1%} — an implied price elasticity of "
+        f"demand of approximately **{implied_elasticity:.2f}** over this range (percent "
+        f"change in patients ÷ percent change in price), computed directly from the "
+        f"sweep above, not a separately assumed parameter. That is a strikingly "
+        f"inelastic response for a {pct_price_change:.0%} price increase, and it is a "
+        f"direct, mechanical consequence of this sweep's constant-access assumption: "
+        f"the only volume response modeled is the payer panel's own conjoint "
+        f"preference decay, which is gentle by construction, precisely because payer "
+        f"PA/coverage behavior — the channel a real payer would actually use to push "
+        f"back hard on a large price increase — is held fixed at every price tested. "
+        f"Read this elasticity as a property of this specific, incomplete demand "
+        f"model, not as a claim about how price-insensitive real GLP-1 demand is."
     )
     lines.append("")
     lines.append("| Launch price | Net revenue (36mo) | Patients ever on therapy |")

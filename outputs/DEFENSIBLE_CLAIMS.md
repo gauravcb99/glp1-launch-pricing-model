@@ -20,15 +20,15 @@ that JSON.
 **Applies to**: 600 simulated cash-pay consumers, single point in time, no competitive frame.
 **Caveat**: Same as above.
 
-**Claim**: "The payer panel's Van Westendorp acceptable price range is $481–$774/month (PMC–PME), with an optimal price point of $481."
-**Field**: `part1_wtp_research.by_panel.payer.van_westendorp` (`pmc`, `opp`, `ipp`, `pme`)
+**Claim**: "The payer panel's Van Westendorp IPP (indifference price point) is $661/month and PME (point of marginal expensiveness) is $774/month."
+**Field**: `part1_wtp_research.by_panel.payer.van_westendorp` (`ipp`, `pme`)
 **Applies to**: 400 simulated payer decision-makers.
-**Caveat**: Measures acceptability, not demand; no competitive frame.
+**Caveat**: Measures acceptability, not demand; no competitive frame. PMC and OPP are deliberately NOT claimed here — for the payer panel, they are not data-identified (zero simulated respondents have a stated threshold in the relevant gap; see `part1_wtp_research.by_panel.payer.van_westendorp.identified` and README.md's limitations section). Do not state a payer-panel PMC, OPP, or "acceptable range" as if it were a measured value.
 
-**Claim**: "The cash-pay panel's Van Westendorp acceptable price range is $247–$393/month, OPP $299."
+**Claim**: "The cash-pay panel's Van Westendorp acceptable price range is $247–$393/month (PMC–PME), with an optimal price point (OPP) of $299."
 **Field**: `part1_wtp_research.by_panel.cash_pay.van_westendorp`
 **Applies to**: 600 simulated cash-pay consumers.
-**Caveat**: Same as above.
+**Caveat**: Measures acceptability, not demand; no competitive frame. Unlike the payer panel, all four cash-pay statistics are data-identified (`identified` all `true`) — this claim can be made in full for the cash-pay panel only.
 
 **Claim**: "The payer-panel conjoint's revenue-maximizing price is $1,699/month — this is a ceiling, not a recommendation."
 **Field**: `part1_wtp_research.by_panel.payer.conjoint.revenue_max_price` (also mirrored at `part1_wtp_research.conjoint_revenue_max_price_payer_panel`)
@@ -55,10 +55,10 @@ that JSON.
 **Applies to**: Respective panels, derived from each panel's own fitted conjoint coefficients.
 **Caveat**: Ratio of two estimated coefficients; inherits their estimation uncertainty.
 
-**Claim**: "The payer-panel and cash-pay-panel prices diverge systematically at every method (Gabor-Granger, Van Westendorp, conjoint) — this divergence, not a within-panel disagreement, is the finding."
+**Claim**: "The payer-panel and cash-pay-panel prices run systematically higher for the payer panel at every data-identified method (Gabor-Granger, Van Westendorp IPP/PME, conjoint), by a consistent ~1.9-2.0x margin."
 **Field**: `part1_wtp_research.by_panel` (compare `payer.*` vs. `cash_pay.*` throughout)
-**Applies to**: Both panels, all three methods.
-**Caveat**: This is the intended reading per this project's own methodology note (`part1_wtp_research.methodology_note`) — do not present this as a "reconciled" single WTP estimate; none exists by design.
+**Applies to**: Both panels; Van Westendorp comparison excludes PMC/OPP (not data-identified for the payer panel — see above).
+**Caveat**: Do NOT claim this ~2x consistency reflects independently-modeled real payer-vs-cash-pay valuation differences — it does not. It is the product of four separately-set parameters (payer/cash reservation-price anchors, ratio 1.85; payer/cash sigma, 0.22 vs. 0.35; conjoint price-sensitivity multipliers, ratio 2.33) compounding by coincidence, not tuned to any target ratio or sourced from a real payer-vs-cash-pay WTP study (none was found). See README.md "Why the panels diverge, and why that is the point" for the full disclosure. This is the intended reading per this project's own methodology note (`part1_wtp_research.methodology_note`) — do not present this as a "reconciled" single WTP estimate; none exists by design.
 
 ---
 
@@ -93,10 +93,10 @@ that JSON.
 **Applies to**: Same as above.
 **Caveat**: Combines two different effects (statutory/negotiated rebates AND the cash-pay channel's structurally lower price) — see the insurance-channel-only figure below to isolate just the rebate effect.
 
-**Claim**: "The insurance-channel-only net price is $662.87/patient-month, within 6.4% of the independently sourced SSR Health commercial benchmark of $708.33/month."
+**Claim**: "The insurance-channel-only net price is $662.87/patient-month, within 6.4% of the SSR Health commercial benchmark of $708.33/month."
 **Field**: `part3_gtn_waterfall.insurance_channel_only_net_price_per_patient_month`, `part3_gtn_waterfall.ssr_health_commercial_net_price_benchmark_monthly`
 **Applies to**: Commercial, Medicaid, Medicare, and 340B volume only (excludes cash-pay).
-**Caveat**: This is a validation check the model was not tuned to force exactly — the 6.4% gap is a real miss, not a forced match. The SSR Health figure is a March-2025 snapshot (GLP-1 net pricing moves fast).
+**Caveat**: This is NOT an independent validation — do not present it as one. `parameters.py COMMERCIAL_REBATE_PCT_OF_WAC` (0.38) was calibrated specifically so this figure would land near the SSR Health benchmark; that calibration is disclosed in the parameter's own comment in `parameters.py`. A parameter tuned to hit a target and the resulting proximity to that target is a calibration working as intended, not a validation, regardless of the residual gap. The same is true of Part 2's discontinuation hazard baseline (calibrated to the sourced 30-65% range — see the claim below). This project has no independent out-of-sample validation anywhere; that is expected for a simulation, not a shortcoming. The SSR Health figure is also a March-2025 snapshot (GLP-1 net pricing moves fast).
 
 **Claim**: "The blended net price per patient-month, properly averaged across the full 36-month window and all channels, is $468.47 — this is the correct figure to cite, not the $492.96 month-36 snapshot or any single year's average."
 **Field**: `cross_part_synthesis.blended_net_price_monthly_36mo_average` (snapshot at `...blended_net_price_monthly_month36_snapshot`)
@@ -183,7 +183,9 @@ that JSON.
 - **That the three WTP methods (Gabor-Granger, Van Westendorp, conjoint) "reconcile" to a single number.** They do not, by design — see Part 1 above. Do not average them or present one as "the" willingness-to-pay estimate.
 - **That Medicare drug price negotiation has any modeled price impact.** It does not — see Part 3's IRA breakdown above. The eligibility year is real; no negotiated price exists anywhere in this codebase, and Fix 4 explicitly declined to build one rather than fabricate it.
 - **That the $1,900 Part 5 figure is a launch-price recommendation.** It is a constant-access net-revenue-maximizing price under a specific, disclosed, limited price-response mechanism — see Part 5 above.
-- **That $1,049 (the base pipeline price) equals either the payer-panel conjoint ceiling ($1,699) or the Part 5 constant-access price ($1,900).** All three are different, precisely defined numbers — see `part1_wtp_research.base_pipeline_price_note`.
+- **That $1,049 (the base pipeline price) equals either the payer-panel conjoint ceiling ($1,699) or the Part 5 constant-access price ($1,900), or was derived from Part 1's WTP research at all.** $1,049 is a competitive-parity price (~1% below Zepbound's real WAC); all three are different, precisely defined numbers — see `part1_wtp_research.base_pipeline_price_note`.
+- **That the ~1.9-2.0x payer-vs-cash-pay ratio reflects independently-modeled or sourced real payer psychology.** It is the coincidental product of four separately-set construction parameters (anchors, sigmas, conjoint price-sensitivity multipliers) — see the Part 1 divergence claim above and README.md for the full disclosure.
+- **A payer-panel Van Westendorp PMC, OPP, or "acceptable range."** Not data-identified for the payer panel — see `part1_wtp_research.by_panel.payer.van_westendorp.identified`.
 - **That the Monte Carlo's P10–P90 band captures total uncertainty.** It captures uncertainty in six named drivers only; every other parameter in the model is held at its point estimate.
 - **That the discontinuation hazard's 12-month/24-month magnitude is an independent finding.** It was calibrated to match a sourced real-world range, disclosed as such — only the titration-phase timing/shape is a genuinely emergent, untargeted result.
 - **That the IRA Part D Manufacturer Discount uses the real year-by-year statutory phase-in schedule.** It uses flat, full 2029/2031-endpoint rates throughout — a documented simplification.

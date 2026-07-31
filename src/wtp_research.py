@@ -152,17 +152,44 @@ def run_gabor_granger(panel: pd.DataFrame) -> tuple[pd.DataFrame, float]:
 # Method 2 — Van Westendorp Price Sensitivity Meter
 # ===========================================================================
 
-def _find_intersection(price_grid: np.ndarray, curve_a: np.ndarray, curve_b: np.ndarray) -> float:
-    """Linear-interpolated crossing price of two curves over price_grid."""
+def _find_intersection(
+    price_grid: np.ndarray, curve_a: np.ndarray, curve_b: np.ndarray, floor: float = 1e-12
+) -> tuple[float, bool]:
+    """
+    Linear-interpolated crossing price of two curves over price_grid.
+
+    Returns (price, identified). `identified` is False in a specific
+    degenerate case: curve_a's nonzero (active) region and curve_b's
+    nonzero (active) region do not overlap at all — i.e. curve_a has
+    already decayed to its floor of 0 before curve_b rises off its own
+    floor. When that happens there is a real gap in the underlying
+    respondent thresholds (literally zero simulated respondents with a
+    stated threshold in that price range), not a genuine crossing —
+    the two curves are simply both sitting at 0 across the gap, and a
+    naive sign-change test locks onto an arbitrary point at the near
+    edge of that gap, reporting false precision. In that case this
+    function returns the midpoint of the gap as a disclosed placeholder
+    and flags identified=False so callers can report it honestly instead
+    of presenting it as a data-derived crossing.
+    """
+    active_a = np.where(curve_a > floor)[0]
+    active_b = np.where(curve_b > floor)[0]
+    if len(active_a) and len(active_b):
+        a_lo, a_hi = price_grid[active_a[0]], price_grid[active_a[-1]]
+        b_lo, b_hi = price_grid[active_b[0]], price_grid[active_b[-1]]
+        if a_hi < b_lo or b_hi < a_lo:
+            gap_lo, gap_hi = (a_hi, b_lo) if a_hi < b_lo else (b_hi, a_lo)
+            return float((gap_lo + gap_hi) / 2.0), False
+
     diff = curve_a - curve_b
     sign_changes = np.where(np.diff(np.sign(diff)) != 0)[0]
     if len(sign_changes) == 0:
         idx = int(np.argmin(np.abs(diff)))
-        return float(price_grid[idx])
+        return float(price_grid[idx]), False
     i = sign_changes[0]
     x0, x1 = price_grid[i], price_grid[i + 1]
     d0, d1 = diff[i], diff[i + 1]
-    return float(x0 + (0 - d0) * (x1 - x0) / (d1 - d0))
+    return float(x0 + (0 - d0) * (x1 - x0) / (d1 - d0)), True
 
 
 def run_van_westendorp(panel: pd.DataFrame, rng: np.random.Generator) -> dict:
@@ -202,10 +229,10 @@ def run_van_westendorp(panel: pd.DataFrame, rng: np.random.Generator) -> dict:
     expensive_curve = np.array([(expensive <= x).mean() for x in price_grid])
     too_expensive_curve = np.array([(too_expensive <= x).mean() for x in price_grid])
 
-    pmc = _find_intersection(price_grid, too_cheap_curve, expensive_curve)
-    ipp = _find_intersection(price_grid, cheap_curve, expensive_curve)
-    pme = _find_intersection(price_grid, cheap_curve, too_expensive_curve)
-    opp = _find_intersection(price_grid, too_cheap_curve, too_expensive_curve)
+    pmc, pmc_identified = _find_intersection(price_grid, too_cheap_curve, expensive_curve)
+    ipp, ipp_identified = _find_intersection(price_grid, cheap_curve, expensive_curve)
+    pme, pme_identified = _find_intersection(price_grid, cheap_curve, too_expensive_curve)
+    opp, opp_identified = _find_intersection(price_grid, too_cheap_curve, too_expensive_curve)
 
     return {
         "price_grid": price_grid,
@@ -218,6 +245,7 @@ def run_van_westendorp(panel: pd.DataFrame, rng: np.random.Generator) -> dict:
         "pme": pme,
         "opp": opp,
         "acceptable_range": [pmc, pme],
+        "identified": {"pmc": pmc_identified, "ipp": ipp_identified, "pme": pme_identified, "opp": opp_identified},
     }
 
 
@@ -494,9 +522,13 @@ def plot_van_westendorp(results_by_panel: dict):
         ax.plot(grid, vw["too_expensive_curve"] * 100, color=CATEGORICAL[6], linewidth=2, label="Too expensive")
         for key in ("pmc", "ipp", "pme", "opp"):
             ax.axvline(vw[key], color=INK_MUTED, linewidth=0.8, linestyle=":")
+        star = {k: ("*" if not ok else "") for k, ok in vw["identified"].items()}
         summary = (
-            f"PMC ${vw['pmc']:,.0f}\nOPP ${vw['opp']:,.0f}\nIPP ${vw['ipp']:,.0f}\nPME ${vw['pme']:,.0f}"
+            f"PMC ${vw['pmc']:,.0f}{star['pmc']}\nOPP ${vw['opp']:,.0f}{star['opp']}\n"
+            f"IPP ${vw['ipp']:,.0f}{star['ipp']}\nPME ${vw['pme']:,.0f}{star['pme']}"
         )
+        if any(not ok for ok in vw["identified"].values()):
+            summary += "\n*not data-identified\n (see limitations)"
         ax.text(
             0.97, 0.60, summary, transform=ax.transAxes, ha="right", va="top", fontsize=8.5,
             color=INK_SECONDARY, family="monospace",
@@ -597,6 +629,7 @@ def main():
                 "pme": r["van_westendorp"]["pme"],
                 "opp": r["van_westendorp"]["opp"],
                 "acceptable_range": r["van_westendorp"]["acceptable_range"],
+                "identified": r["van_westendorp"]["identified"],
             },
             "conjoint": {
                 "estimated_part_worths": r["conjoint"]["estimated_part_worths"],
@@ -631,7 +664,8 @@ def main():
         print(f"\n  --- {PANEL_LABEL[panel_name]} (n={r['n_respondents']}) ---")
         print(f"  Gabor-Granger revenue-max price:  ${r['gabor_granger']['revenue_max_price']:,.0f}")
         vw = r["van_westendorp"]
-        print(f"  Van Westendorp: PMC ${vw['pmc']:,.0f}  OPP ${vw['opp']:,.0f}  IPP ${vw['ipp']:,.0f}  PME ${vw['pme']:,.0f}")
+        flags = "".join(f" [{k.upper()} NOT DATA-IDENTIFIED]" for k, ok in vw["identified"].items() if not ok)
+        print(f"  Van Westendorp: PMC ${vw['pmc']:,.0f}  OPP ${vw['opp']:,.0f}  IPP ${vw['ipp']:,.0f}  PME ${vw['pme']:,.0f}{flags}")
         print(f"  Conjoint revenue-max price:       ${r['conjoint']['revenue_max_price']:,.0f}")
         print(f"  Conjoint attribute importance:    {r['conjoint']['attribute_importance_pct']}")
         print(f"  WTP per 1pp efficacy:             ${r['conjoint']['wtp_per_percentage_point_efficacy_usd']:,.2f}/mo")

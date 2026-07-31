@@ -1,6 +1,6 @@
 {
   "project": "Hypothetical next-generation GLP-1 obesity therapeutic \u2014 launch pricing case",
-  "generated_at_utc": "2026-07-30T19:41:05.725126+00:00",
+  "generated_at_utc": "2026-07-30T21:17:45.507610+00:00",
   "master_random_seed": 20260729,
   "note": "Every field below is read back from outputs/part{1..5}_*.json, which are themselves written directly by src/wtp_research.py, src/access_model.py, src/gtn_waterfall.py, src/monte_carlo.py, and src/price_optimization.py. Nothing in this file or in RESULTS.md is hand-transcribed.",
   "part1_wtp_research": {
@@ -74,14 +74,20 @@
           "revenue_max_price": 599.0
         },
         "van_westendorp": {
-          "pmc": 481.02785220457105,
+          "pmc": 483.06100245081905,
           "ipp": 660.9616489975169,
           "pme": 773.8014876642796,
-          "opp": 481.02785220457105,
+          "opp": 568.4533127932341,
           "acceptable_range": [
-            481.02785220457105,
+            483.06100245081905,
             773.8014876642796
-          ]
+          ],
+          "identified": {
+            "pmc": false,
+            "ipp": true,
+            "pme": true,
+            "opp": false
+          }
         },
         "conjoint": {
           "estimated_part_worths": {
@@ -421,7 +427,13 @@
           "acceptable_range": [
             246.98377047944513,
             392.580470399035
-          ]
+          ],
+          "identified": {
+            "pmc": true,
+            "ipp": true,
+            "pme": true,
+            "opp": true
+          }
         },
         "conjoint": {
           "estimated_part_worths": {
@@ -696,7 +708,7 @@
     "conjoint_revenue_max_price_payer_panel": 1699.0,
     "conjoint_revenue_max_price_note": "This is a CEILING on what a static demand curve supports at a single point in time, not a launch-price recommendation \u2014 see part5_price_optimization.net_revenue_max_price_constant_access_monthly for the price that maximizes net revenue once volume is allowed to respond to price across the full access+GTN pipeline (that figure is ALSO not a recommendation \u2014 see its own caveat field, since it holds payer PA/coverage behavior constant across the whole sweep).",
     "base_pipeline_price_monthly": 1049.0,
-    "base_pipeline_price_note": "This is the price Parts 2-4's base case, Monte Carlo, and scenario comparison actually run on \u2014 a legacy figure from an earlier pooled-panel conjoint model (see Fix 1), NOT equal to conjoint_revenue_max_price_payer_panel above or to Part 5's constant-access net-revenue-max price. Left unchanged per Fix 2(a) ('keep $1,049 as the analytical anchor'); Part 5 is reported alongside as an additive finding, not fed back into the base pipeline."
+    "base_pipeline_price_note": "This is the price Parts 2-4's base case, Monte Carlo, and scenario comparison actually run on. It is set at competitive parity with Zepbound's real WAC (parameters.WAC_ZEPBOUND_MONTHLY = $1,059.87, ~1% above this price) \u2014 it is NOT derived from Part 1's WTP research and was never intended to equal conjoint_revenue_max_price_payer_panel above or Part 5's constant-access net-revenue-max price. Those two figures answer a different question ('what does the payer panel's own demand curve support') and are reported alongside as additive findings, not fed back into the base pipeline. See parameters.py LAUNCH_WAC_MONTHLY for the full rationale."
   },
   "part2_access_model": {
     "source_file": "outputs/part2_access_results.json",

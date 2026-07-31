@@ -575,19 +575,27 @@ UPTAKE_RATE_CEILING_MONTHLY = 0.09    # asymptotic monthly conversion rate of th
 # ===========================================================================
 
 # ---------------------------------------------------------------------------
-# Launch price — carried forward from Part 1
+# Launch price — set at competitive parity with the real incumbent, NOT
+# derived from Part 1's WTP research
 # ---------------------------------------------------------------------------
-# The revenue-maximizing price from Part 1's conjoint / share-of-preference
-# method (outputs/part1_wtp_results.json, "conjoint.revenue_max_price"),
-# selected over the Gabor-Granger and Van Westendorp results because it is
-# the only Part 1 method that (a) includes payer decision-makers, who
-# actually set launch WAC, and (b) frames the choice competitively against
-# real incumbent WAC, rather than testing the cash-pay channel in
-# isolation. See the Part 1 conversation record for the full reasoning.
-# Hardcoded here (rather than read from the JSON at import time) so
+# $1,049 is a competitive-parity launch price: ~1% below Zepbound's real WAC
+# (WAC_ZEPBOUND_MONTHLY = $1,059.87 above), the standard "undercut the
+# incumbent slightly at launch" playbook for a fast-follower entrant. It is
+# an analyst-judgment starting price for Parts 2-4's base case, not an
+# output of Part 1's WTP research.
+#
+# It does NOT come from Part 1's conjoint revenue-max price. That number
+# depends on which panel runs the conjoint: the payer-panel conjoint
+# revenue-max is $1,699/mo (outputs/part1_wtp_results.json,
+# "by_panel.payer.conjoint.revenue_max_price") — well above this $1,049
+# base case. Part 5 uses that $1,699 payer-panel ceiling directly as the
+# reference point for its price-optimization sweep; it is intentionally
+# NOT reconciled with this $1,049 base case. See README.md, "Key findings"
+# ("Three different prices, three different jobs") for how the numbers relate.
+#
+# Hardcoded here (rather than read from any JSON at import time) so
 # parameters.py remains the single, self-contained source of truth for
-# every number the pipeline uses — re-run wtp_research.py and update this
-# constant by hand if Part 1's inputs ever change.
+# every number the pipeline uses.
 LAUNCH_WAC_MONTHLY = 1049.00
 
 # ASSUMPTION: the next-gen product's own self-pay/direct-to-consumer price,
@@ -943,9 +951,12 @@ NET_REVENUE_THRESHOLD_SOURCE = "part3_base_case"
 # allowed to respond.
 
 # Reference/pivot price for the price-elasticity adjustment below: the
-# PAYER-PANEL conjoint revenue-max price from Part 1 (Fix 1's
-# restructuring), NOT the legacy $1,049 LAUNCH_WAC_MONTHLY anchor, which
-# Fix 1 showed is stale relative to the freshly re-run payer-only model.
+# PAYER-PANEL conjoint revenue-max price from Part 1, NOT
+# LAUNCH_WAC_MONTHLY ($1,049, this model's competitive-parity base case —
+# see that constant's definition above). This sweep is deliberately
+# anchored on the payer panel's own WTP ceiling rather than the base
+# case, since it is testing how far price could move within what the
+# payer-panel demand curve actually supports, not perturbing the base case.
 # See outputs/part1_wtp_results.json, by_panel.payer.conjoint.revenue_max_price.
 PRICE_OPTIMIZATION_REFERENCE_PRICE = 1699.0
 

@@ -68,14 +68,20 @@
         "revenue_max_price": 599.0
       },
       "van_westendorp": {
-        "pmc": 481.02785220457105,
+        "pmc": 483.06100245081905,
         "ipp": 660.9616489975169,
         "pme": 773.8014876642796,
-        "opp": 481.02785220457105,
+        "opp": 568.4533127932341,
         "acceptable_range": [
-          481.02785220457105,
+          483.06100245081905,
           773.8014876642796
-        ]
+        ],
+        "identified": {
+          "pmc": false,
+          "ipp": true,
+          "pme": true,
+          "opp": false
+        }
       },
       "conjoint": {
         "estimated_part_worths": {
@@ -415,7 +421,13 @@
         "acceptable_range": [
           246.98377047944513,
           392.580470399035
-        ]
+        ],
+        "identified": {
+          "pmc": true,
+          "ipp": true,
+          "pme": true,
+          "opp": true
+        }
       },
       "conjoint": {
         "estimated_part_worths": {

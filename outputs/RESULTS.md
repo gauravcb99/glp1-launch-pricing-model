@@ -1,6 +1,6 @@
 # Results — hypothetical next-generation GLP-1 obesity therapeutic launch pricing case
 
-Generated 2026-07-30T19:41:05.725126+00:00 | master random seed `20260729`
+Generated 2026-07-30T21:17:45.507610+00:00 | master random seed `20260729`
 
 Every figure below is machine-written from `outputs/part{1..5}_*.json` — see `outputs/results.json` for the full machine-readable version this file is rendered from.
 
@@ -11,12 +11,14 @@ Each method is run independently on the payer panel and the cash-pay panel — t
 | Method | Payer panel | Cash-pay panel |
 |---|---|---|
 | Gabor-Granger (revenue-max) | $599.00/mo | $299.00/mo |
-| Van Westendorp (PMC / OPP / IPP / PME) | $481.03 / $481.03 / $660.96 / $773.80 | $246.98 / $299.44 / $328.88 / $392.58 |
+| Van Westendorp (PMC / OPP / IPP / PME) | $483.06\* / $568.45\* / $660.96 / $773.80 | $246.98 / $299.44 / $328.88 / $392.58 |
+
+\* **Not data-identified.** For the payer panel, the "too cheap" and "expensive"/"too expensive" respondent threshold distributions do not overlap at all — literally zero simulated respondents have a stated threshold in the gap between them (roughly $478-$487 for PMC, $478-$659 for OPP). There is no data-supported crossing price for these two statistics for the payer panel; a naive intersection-finder returned a falsely precise number here in an earlier version of this pipeline (PMC and OPP identical to 14 decimal places), which has since been fixed to detect this condition and report the gap midpoint with this explicit flag instead of a fabricated crossing. See `src/wtp_research.py _find_intersection` and README.md "What this model does not do."
 | Conjoint (revenue-max) | $1,699.00/mo | $849.00/mo |
 
 **Conjoint revenue-max price (payer panel): $1,699.00/month.** This is a CEILING on what a static demand curve supports at a single point in time, not a launch-price recommendation — see part5_price_optimization.net_revenue_max_price_constant_access_monthly for the price that maximizes net revenue once volume is allowed to respond to price across the full access+GTN pipeline (that figure is ALSO not a recommendation — see its own caveat field, since it holds payer PA/coverage behavior constant across the whole sweep).
 
-Base pipeline price: $1,049.00/month. This is the price Parts 2-4's base case, Monte Carlo, and scenario comparison actually run on — a legacy figure from an earlier pooled-panel conjoint model (see Fix 1), NOT equal to conjoint_revenue_max_price_payer_panel above or to Part 5's constant-access net-revenue-max price. Left unchanged per Fix 2(a) ('keep $1,049 as the analytical anchor'); Part 5 is reported alongside as an additive finding, not fed back into the base pipeline.
+Base pipeline price: $1,049.00/month. This is the price Parts 2-4's base case, Monte Carlo, and scenario comparison actually run on. It is set at competitive parity with Zepbound's real WAC (parameters.WAC_ZEPBOUND_MONTHLY = $1,059.87, ~1% above this price) — it is NOT derived from Part 1's WTP research and was never intended to equal conjoint_revenue_max_price_payer_panel above or Part 5's constant-access net-revenue-max price. Those two figures answer a different question ('what does the payer panel's own demand curve support') and are reported alongside as additive findings, not fed back into the base pipeline. See parameters.py LAUNCH_WAC_MONTHLY for the full rationale.
 
 Conjoint attribute importance, payer panel: price 28.5%, efficacy 18.9%, dosing_route 4.6%, tolerability 12.4%, coverage_tier 35.7%
 
@@ -24,7 +26,9 @@ Conjoint attribute importance, cash-pay panel: price 49.4%, efficacy 11.4%, dosi
 
 ### Why the panels diverge, and why that is the point
 
-A real willingness-to-pay study fields payer and cash-pay research separately and does not reconcile across them — they are different buyers answering different questions ("what net price justifies formulary placement" vs. "what will I personally pay out of pocket"). The methods diverging within expectation *inside* each panel (Gabor-Granger's no-refusal anchoring pushing its number toward the panel's upper bound; Van Westendorp measuring acceptability rather than demand; the conjoint capturing competitive substitution that the other two methods cannot) is a normal, explainable spread. The panels diverging from EACH OTHER is not a modeling artifact to average away — it is why WAC (a payer-facing list price) and the cash-pay price are set as two separate numbers in this project, exactly as they are in the real market this project is modeled on.
+A real willingness-to-pay study fields payer and cash-pay research separately and does not reconcile across them — they are different buyers answering different questions ("what net price justifies formulary placement" vs. "what will I personally pay out of pocket"). The methods diverging within expectation *inside* each panel (Gabor-Granger's no-refusal anchoring pushing its number toward the panel's upper bound; the conjoint capturing competitive substitution that direct-elicitation methods cannot — a documented pattern in pricing research generally, not something specific to this simulation) is a normal, explainable spread.
+
+The panels diverging from EACH OTHER, however, needs a more careful claim than earlier versions of this document made. Payer-panel numbers run higher than cash-pay-panel numbers at every method, and by a strikingly consistent margin — roughly 1.9-2.0x regardless of method (Gabor-Granger 2.00x; Van Westendorp IPP 2.01x, PME 1.97x; conjoint 2.00x; PMC/OPP excluded from this comparison, see the not-data-identified flag above). **That consistency is NOT evidence of independently-modeled payer psychology.** Checked directly against `parameters.py`: there is no single hardcoded "2x" scalar anywhere. What actually produces it is four separately-set assumptions compounding by coincidence, not by design — the payer reservation-price anchor ($708.33) vs. the cash-pay anchor ($382.33), a ratio of 1.85, not 2.0; the payer panel's tighter dispersion (sigma 0.22) vs. the cash-pay panel's wider one (sigma 0.35), an analyst judgment call about population homogeneity, not a sourced parameter; the conjoint's price-sensitivity multipliers (payer 0.6, cash-pay 1.4, ratio 2.33, not 2.0); and Gabor-Granger/Van Westendorp inheriting the same reservation-price draws that feed the anchor ratio, so they are not independent checks on it. No published study comparing payer-vs-cash-pay WTP for this drug class was found to source a specific ratio, so none of these four parameters was tuned to hit any target. The right reading is "this project's payer panel behaves like a scaled, tighter-dispersion version of its cash-pay panel," not "payers really do value this product ~2x more than cash-pay consumers" — this model was not built with the evidence to support the second, stronger claim. What the divergence still correctly motivates is unchanged: WAC (a payer-facing list price) and the cash-pay price are set as two separate numbers in this project, because they are answering two different questions, exactly as they would in a real fielded study — that structural choice does not depend on the magnitude of the gap being independently validated.
 
 ## Part 2 — Longitudinal access and uptake model
 
@@ -54,7 +58,7 @@ Simulated eligible cohort: 20,000. PA submitted: 4,413. Ever reached therapy: 6,
 | 2 | 75.4% | $456.83 |
 | 3 | 73.6% | $487.10 |
 
-**Insurance-channel-only net price: $662.87/patient-month**, vs. the Part 1 SSR Health commercial benchmark of $708.33/month (a validation check, not a forced match).
+**Insurance-channel-only net price: $662.87/patient-month**, vs. the Part 1 SSR Health commercial benchmark of $708.33/month. This is a disclosed calibration, not an independent validation: `parameters.py COMMERCIAL_REBATE_PCT_OF_WAC` was chosen specifically so this figure would land near the SSR Health benchmark, the same way Part 2's discontinuation hazard baseline was calibrated to its sourced 30-65% range. A parameter tuned to hit a target and the resulting proximity to that target is not evidence the model independently validates against real-world data — it is the calibration working as intended. This project has no independent out-of-sample validation anywhere; that is normal for a simulation built from assumptions, not a shortcoming specific to this figure.
 
 ### The IRA layer's three sub-mechanics — not one thing
 
@@ -144,6 +148,8 @@ The conjoint revenue-max price is a CEILING on what a static demand curve suppor
 ### Absolute figures (cohort-scale, not a market forecast)
 
 At the constant-access max price: $51.1M net revenue, 6,542 patients ever on therapy.
+
+**The magnitude behind the "constant access" caveat above, stated as a number, not just a qualitative flag**: from the low end of the sweep ($700.00/month, 7,129 patients) to the constant-access max price ($1,900.00/month, 6,542 patients), price rises +171.4% while the simulated patient count falls only -8.2% — an implied price elasticity of demand of approximately **-0.05** over this range (percent change in patients ÷ percent change in price), computed directly from the sweep above, not a separately assumed parameter. That is a strikingly inelastic response for a 171% price increase, and it is a direct, mechanical consequence of this sweep's constant-access assumption: the only volume response modeled is the payer panel's own conjoint preference decay, which is gentle by construction, precisely because payer PA/coverage behavior — the channel a real payer would actually use to push back hard on a large price increase — is held fixed at every price tested. Read this elasticity as a property of this specific, incomplete demand model, not as a claim about how price-insensitive real GLP-1 demand is.
 
 | Launch price | Net revenue (36mo) | Patients ever on therapy |
 |---|---|---|
